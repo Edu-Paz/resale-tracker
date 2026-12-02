@@ -1,3 +1,4 @@
+import { tw } from '../tailwindClasses.js'
 import { useMemo, useState } from 'react'
 import ResultBadge from './ResultBadge'
 
@@ -75,11 +76,11 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
   let content
   if (items.length === 0) {
     content = (
-      <div className="empty-state-card">
-        <p className="empty-state-title">Nenhum item em estoque ainda.</p>
-        <p className="empty-state-subtitle">Registre sua primeira compra para começar o controle da sua operação.</p>
+      <div className={tw("empty-state-card")}>
+        <p className={tw("empty-state-title")}>Nenhum item em estoque ainda.</p>
+        <p className={tw("empty-state-subtitle")}>Registre sua primeira compra para começar o controle da sua operação.</p>
         {onAddNew && (
-          <button className="cta-button" type="button" onClick={onAddNew}>
+          <button className={tw("cta-button")} type="button" onClick={onAddNew}>
             Adicionar primeiro item
           </button>
         )}
@@ -87,25 +88,25 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
     )
   } else if (filteredItems.length === 0) {
     content = (
-      <div className="empty-state-card">
-        <p className="empty-state-title">Nenhum item encontrado.</p>
-        <p className="empty-state-subtitle">Tente ajustar ou limpar os filtros de busca aplicados.</p>
-        <button className="secondary-button" type="button" onClick={clearFilters}>
+      <div className={tw("empty-state-card")}>
+        <p className={tw("empty-state-title")}>Nenhum item encontrado.</p>
+        <p className={tw("empty-state-subtitle")}>Tente ajustar ou limpar os filtros de busca aplicados.</p>
+        <button className={tw("secondary-button")} type="button" onClick={clearFilters}>
           Limpar filtros
         </button>
       </div>
     )
   } else {
     content = (
-      <div className="item-card-grid">
+      <div className={tw("item-card-grid")}>
         {filteredItems.map((item) => (
-          <article className="item-card" key={item.id}>
+          <article className={tw("item-card")} key={item.id}>
             {item.imgUrl && (
-              <div className="item-card-media">
+              <div className={tw("item-card-media")}>
                 <img
                   src={item.imgUrl}
                   alt={item.name}
-                  className="item-card-image"
+                  className={tw("item-card-image")}
                   loading="lazy"
                   onError={(e) => {
                     e.currentTarget.parentElement.style.display = 'none'
@@ -114,41 +115,41 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
               </div>
             )}
 
-            <div className="item-card-header">
-              <div className="item-card-title-group">
-                <div className="item-badges-row">
-                  <span className="category-badge">
+            <div className={tw("item-card-header")}>
+              <div className={tw("item-card-title-group")}>
+                <div className={tw("item-badges-row")}>
+                  <span className={tw("category-badge")}>
                     {item.category?.name || 'Sem categoria'}
                   </span>
                   {item.status === 'AVAILABLE' && (
-                    <span className="stock-tag">Em estoque</span>
+                    <span className={tw("stock-tag")}>Em estoque</span>
                   )}
                 </div>
-                <h3 className="item-name">{item.name}</h3>
+                <h3 className={tw("item-name")}>{item.name}</h3>
               </div>
               {item.status === 'SOLD' && (
-                <div className="item-stamp-wrapper">
+                <div className={tw("item-stamp-wrapper")}>
                   <ResultBadge profit={item.profit} margin={item.margin} />
                 </div>
               )}
             </div>
 
-            <dl className="item-card-details">
-              <div className="detail-item">
+            <dl className={tw("item-card-details")}>
+              <div className={tw("detail-item")}>
                 <dt>Preço de compra</dt>
                 <dd>{formatCurrency(item.buyPrice)}</dd>
               </div>
-              <div className="detail-item">
+              <div className={tw("detail-item")}>
                 <dt>Data de compra</dt>
                 <dd>{formatDate(item.buyDate)}</dd>
               </div>
               {item.status === 'SOLD' && (
                 <>
-                  <div className="detail-item">
+                  <div className={tw("detail-item")}>
                     <dt>Preço de venda</dt>
                     <dd>{formatCurrency(item.sellPrice)}</dd>
                   </div>
-                  <div className="detail-item">
+                  <div className={tw("detail-item")}>
                     <dt>Data da venda</dt>
                     <dd>{formatDate(item.sellDate)}</dd>
                   </div>
@@ -157,8 +158,8 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
             </dl>
 
             {item.expenses?.length > 0 && (
-              <div className="item-card-expenses">
-                <div className="item-card-expenses-heading">
+              <div className={tw("item-card-expenses")}>
+                <div className={tw("item-card-expenses-heading")}>
                   <span>Últimos gastos adicionais</span>
                 </div>
                 <ul>
@@ -169,11 +170,11 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
               </div>
             )}
 
-            <div className="item-card-footer">
-              <div className="item-footer-actions">
+            <div className={tw("item-card-footer")}>
+              <div className={tw("item-footer-actions")}>
                 {item.status === 'AVAILABLE' && onSell && (
                   <button
-                    className="cta-button item-sell-btn"
+                    className={tw("cta-button item-sell-btn")}
                     type="button"
                     onClick={() => onSell(item)}
                   >
@@ -182,7 +183,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
                 )}
                 {onEdit && (
                   <button
-                    className="secondary-button"
+                    className={tw("secondary-button")}
                     type="button"
                     onClick={() => onEdit(item)}
                     aria-label={`Editar ${item.name}`}
@@ -192,7 +193,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
                 )}
                 {onDelete && (
                   <button
-                    className="destructive-button"
+                    className={tw("destructive-button")}
                     type="button"
                     onClick={() => onDelete(item)}
                     aria-label={`Excluir ${item.name}`}
@@ -202,7 +203,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
                 )}
                 {onManageExpenses && (
                   <button
-                    className="secondary-button item-expenses-button"
+                    className={tw("secondary-button item-expenses-button")}
                     type="button"
                     onClick={() => onManageExpenses(item)}
                     aria-label={`Gerenciar gastos de ${item.name}`}
@@ -219,16 +220,16 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
   }
 
   return (
-    <section className="dashboard-panel items-panel" aria-labelledby="items-title">
-      <div className="panel-heading">
+    <section className={tw("dashboard-panel items-panel")} aria-labelledby="items-title">
+      <div className={tw("panel-heading")}>
         <div>
-          <p className="eyebrow">Inventário de estoque</p>
+          <p className={tw("eyebrow")}>Inventário de estoque</p>
           <h2 id="items-title">Itens cadastrados</h2>
         </div>
-        <div className="panel-heading-actions">
-          <span className="panel-count">{items.length}</span>
+        <div className={tw("panel-heading-actions")}>
+          <span className={tw("panel-count")}>{items.length}</span>
           {onAddNew && (
-            <button className="cta-button items-add-cta" type="button" onClick={onAddNew}>
+            <button className={tw("cta-button items-add-cta")} type="button" onClick={onAddNew}>
               + Adicionar item
             </button>
           )}
@@ -237,32 +238,32 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
 
       {items.length > 0 && (
         <>
-          <div className="inventory-stats-bar" aria-label="Estatísticas do inventário">
-            <div className="inventory-stat-card">
-              <span className="inventory-stat-label">Total em estoque</span>
-              <strong className="inventory-stat-value">{availableCount} {availableCount === 1 ? 'item' : 'itens'}</strong>
-              <span className="inventory-stat-detail">Itens disponíveis para venda</span>
+          <div className={tw("inventory-stats-bar")} aria-label="Estatísticas do inventário">
+            <div className={tw("inventory-stat-card")}>
+              <span className={tw("inventory-stat-label")}>Total em estoque</span>
+              <strong className={tw("inventory-stat-value")}>{availableCount} {availableCount === 1 ? 'item' : 'itens'}</strong>
+              <span className={tw("inventory-stat-detail")}>Itens disponíveis para venda</span>
             </div>
-            <div className="inventory-stat-card">
-              <span className="inventory-stat-label">Itens vendidos</span>
-              <strong className="inventory-stat-value">{soldCount} {soldCount === 1 ? 'venda' : 'vendas'}</strong>
-              <span className="inventory-stat-detail">Vendas concluídas com resultado registrado</span>
+            <div className={tw("inventory-stat-card")}>
+              <span className={tw("inventory-stat-label")}>Itens vendidos</span>
+              <strong className={tw("inventory-stat-value")}>{soldCount} {soldCount === 1 ? 'venda' : 'vendas'}</strong>
+              <span className={tw("inventory-stat-detail")}>Vendas concluídas com resultado registrado</span>
             </div>
-            <div className="inventory-stat-card">
-              <span className="inventory-stat-label">Fichas cadastradas</span>
-              <strong className="inventory-stat-value">{items.length}</strong>
-              <span className="inventory-stat-detail">{categories.length} categorias ativas</span>
+            <div className={tw("inventory-stat-card")}>
+              <span className={tw("inventory-stat-label")}>Fichas cadastradas</span>
+              <strong className={tw("inventory-stat-value")}>{items.length}</strong>
+              <span className={tw("inventory-stat-detail")}>{categories.length} categorias ativas</span>
             </div>
           </div>
 
-          <div className="inventory-toolbar" role="search" aria-label="Filtros do inventário">
-            <div className="inventory-filters">
-              <div className="status-filter-pills" role="tablist" aria-label="Filtrar por status">
+          <div className={tw("inventory-toolbar")} role="search" aria-label="Filtros do inventário">
+            <div className={tw("inventory-filters")}>
+              <div className={tw("status-filter-pills")} role="tablist" aria-label="Filtrar por status">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={statusFilter === 'ALL'}
-                  className={`status-pill ${statusFilter === 'ALL' ? 'active' : ''}`}
+                  className={tw(`status-pill ${statusFilter === 'ALL' ? 'active' : ''}`)}
                   onClick={() => setStatusFilter('ALL')}
                 >
                   Todos ({items.length})
@@ -271,7 +272,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
                   type="button"
                   role="tab"
                   aria-selected={statusFilter === 'AVAILABLE'}
-                  className={`status-pill ${statusFilter === 'AVAILABLE' ? 'active' : ''}`}
+                  className={tw(`status-pill ${statusFilter === 'AVAILABLE' ? 'active' : ''}`)}
                   onClick={() => setStatusFilter('AVAILABLE')}
                 >
                   Em estoque ({availableCount})
@@ -280,7 +281,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
                   type="button"
                   role="tab"
                   aria-selected={statusFilter === 'SOLD'}
-                  className={`status-pill ${statusFilter === 'SOLD' ? 'active' : ''}`}
+                  className={tw(`status-pill ${statusFilter === 'SOLD' ? 'active' : ''}`)}
                   onClick={() => setStatusFilter('SOLD')}
                 >
                   Vendidos ({soldCount})
@@ -288,7 +289,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
               </div>
 
               <select
-                className="filter-select"
+                className={tw("filter-select")}
                 aria-label="Filtrar por categoria"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
@@ -302,7 +303,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
               </select>
 
               <select
-                className="filter-select"
+                className={tw("filter-select")}
                 aria-label="Ordenar itens"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -316,7 +317,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
               {hasActiveFilters && (
                 <button
                   type="button"
-                  className="inline-action"
+                  className={tw("inline-action")}
                   onClick={clearFilters}
                   aria-label="Limpar todos os filtros"
                 >
@@ -325,7 +326,7 @@ function ItemList({ items = [], categories = [], onEdit, onSell, onDelete, onMan
               )}
             </div>
 
-            <div className="inventory-search">
+            <div className={tw("inventory-search")}>
               <input
                 type="search"
                 placeholder="Buscar por nome ou categoria..."
