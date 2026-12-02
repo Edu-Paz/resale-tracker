@@ -41,8 +41,11 @@ Content-Type: application/json
 
 **Validation Rules:**
 - `username`: 3-20 characters, required
-- `password`: minimum 6 characters, required
+- `password`: minimum 12 characters for new registrations, required
 - `passwordConfirmation`: must match password, required
+
+The minimum applies to new registrations; existing accounts can continue logging in
+with their current passwords.
 
 ---
 
@@ -67,10 +70,23 @@ Content-Type: application/json
 }
 ```
 
-**Error (403):** Plain text
+**Error (401):** JSON response shared by unknown usernames and incorrect passwords:
+```json
+{
+  "message": "Usuário ou senha inválidos."
+}
 ```
-Authentication failed: Bad credentials
-```
+
+Login allows up to five attempts per account in a 15-minute window by default.
+Successful authentication clears that account's attempt window. A throttled request
+returns `429 Too Many Requests`, a generic message, and a `Retry-After` header.
+The limiter is held in the API process memory, so its counters are not shared across
+multiple instances and reset when an instance restarts. Keep one API instance while
+using this limiter; configure a shared store before scaling to multiple instances.
+The defaults can be adjusted with `api.auth.login.max-attempts`,
+`api.auth.login.window-seconds`, and `api.auth.login.max-tracked-accounts`. The
+tracked-account limit bounds memory use; when reached, the least-recently-used
+account window is evicted.
 
 ---
 
@@ -779,7 +795,9 @@ The `item` field in `ExpenseDTO` is an `ItemSummaryDTO` and contains only the it
 - `201 Created`: Resource created successfully
 - `204 No Content`: Successful deletion
 - `400 Bad Request`: Validation error, malformed JSON, or database integrity violation
-- `403 Forbidden`: Authentication failed or access denied
+- `401 Unauthorized`: Missing/invalid authentication or invalid login credentials
+- `403 Forbidden`: Authenticated request is not permitted
+- `429 Too Many Requests`: Login attempt limit reached
 - `404 Not Found`: Resource not found
 - `409 Conflict`: Idempotency key already used with a different payload or the original expense is no longer available
 - `422 Unprocessable Entity`: Business rule violation (e.g., selling already sold item, sell date before buy date, duplicate category name, deleting category with items)
@@ -808,4 +826,6 @@ The `item` field in `ExpenseDTO` is an `ItemSummaryDTO` and contains only the it
 - Dates use ISO 8601 format (e.g., `2024-01-15`)
 - Users can only access their own data (categories, items, user profile)
 - JWT tokens expire after 24 hours (86,400,000 ms)
+- Production requires `PROD_JWT_SECRET` with at least 32 UTF-8 bytes; the development key is rejected in the `prod` profile
+- CORS is profile-scoped: local Vite origins in development and the published Vercel origin in production
 - Passwords are hashed with BCrypt
