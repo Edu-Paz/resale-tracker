@@ -33,17 +33,17 @@ public class TokenService {
         Date expirationDate = new Date(now.getTime() + Long.parseLong(expiration));
 
         return Jwts.builder()
-                .setIssuer("Financial API")
-                .setSubject(user.getUsername())
-                .setIssuedAt(now)
-                .setExpiration(expirationDate)
+                .issuer("Financial API")
+                .subject(user.getUsername())
+                .issuedAt(now)
+                .expiration(expirationDate)
                 .signWith(secretKey)
                 .compact();
     }
 
     public boolean isTokenValid(String token) {
         try {
-            Jwts.parserBuilder().setSigningKey(secretKey).build().parseClaimsJws(token);
+            Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
             return true;
         } catch (Exception e) {
             return false;
@@ -51,7 +51,8 @@ public class TokenService {
     }
 
     public String getUsernameFromToken(String token) {
-        Claims claims = Jwts.parserBuilder().setSigningKey(secretKey).build().parseClaimsJws(token).getBody();
+        Claims claims = Jwts.parser().verifyWith(secretKey).build()
+                .parseSignedClaims(token).getPayload();
         return claims.getSubject();
     }
 }

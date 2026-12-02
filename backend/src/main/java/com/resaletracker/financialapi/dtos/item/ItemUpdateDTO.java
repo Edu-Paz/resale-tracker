@@ -20,7 +20,9 @@ public class ItemUpdateDTO {
     private BigDecimal buyPrice;
     @PastOrPresent(message = "Buy date cannot be in the future")
     private LocalDate buyDate;
+    @PastOrPresent(message = "Sell date cannot be in the future")
     private LocalDate sellDate;
+    @Positive(message = "Sell price must be positive")
     private BigDecimal sellPrice;
     private Long categoryId;
     private ItemStatus status;

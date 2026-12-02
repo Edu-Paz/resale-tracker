@@ -1,4 +1,4 @@
-package com.resaletracker.financialapi;
+package com.resaletracker.financialapi.integration;
 
 import com.resaletracker.financialapi.dtos.user.FinancialSummaryDTO;
 import com.resaletracker.financialapi.services.BalanceService;
