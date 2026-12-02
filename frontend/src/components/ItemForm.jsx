@@ -1,21 +1,11 @@
 import { useState } from 'react'
 import { ApiError, createCategory, createItem } from '../services/api'
 import { getToken } from '../services/session'
+import { getTodayLocalDate, validateDateNotFuture, validatePositiveValue, validateUrl, validateVisibleText } from '../utils/formValidation'
 
 function getFormErrorMessage(error) {
   if (error instanceof ApiError) return error.message
   return 'Não foi possível concluir a operação. Tente novamente.'
-}
-
-function parseDateInput(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return null
-
-  const [, year, month, day] = match
-  const date = new Date(Number(year), Number(month) - 1, Number(day))
-  if (date.getFullYear() !== Number(year) || date.getMonth() !== Number(month) - 1 || date.getDate() !== Number(day)) return null
-
-  return value
 }
 
 function ItemForm({ categories, onItemCreated, onCategoryCreated }) {
@@ -28,6 +18,11 @@ function ItemForm({ categories, onItemCreated, onCategoryCreated }) {
 
   async function handleQuickCategorySubmit() {
     if (isSubmitting) return
+    const nameError = validateVisibleText(quickCategoryName, 'um nome de categoria')
+    if (nameError) {
+      setFormMessage({ type: 'error', text: nameError })
+      return
+    }
 
     setIsSubmitting(true)
     setFormMessage(null)
@@ -56,26 +51,41 @@ function ItemForm({ categories, onItemCreated, onCategoryCreated }) {
 
     const form = event.currentTarget
     const formData = new FormData(form)
-    const parsedBuyDate = parseDateInput(buyDate)
-    const today = new Date().toISOString().slice(0, 10)
-    if (!parsedBuyDate || parsedBuyDate > today) {
-      setFormMessage({ type: 'error', text: parsedBuyDate ? 'A data não pode ser futura.' : 'Digite uma data válida no formato DD/MM/AAAA.' })
+    const name = formData.get('name')
+    const nameError = validateVisibleText(name, 'um nome para o item')
+    if (nameError) {
+      setFormMessage({ type: 'error', text: nameError })
       return
     }
 
-    const buyPrice = Number(formData.get('buyPrice'))
-    if (!Number.isFinite(buyPrice) || buyPrice <= 0) {
-      setFormMessage({ type: 'error', text: 'Preço de compra deve ser maior que zero.' })
+    const buyPriceValue = formData.get('buyPrice')
+    const priceError = validatePositiveValue(buyPriceValue, 'preço de compra')
+    if (priceError) {
+      setFormMessage({ type: 'error', text: priceError })
+      return
+    }
+    const dateError = validateDateNotFuture(buyDate, 'compra')
+    if (dateError) {
+      setFormMessage({ type: 'error', text: dateError })
+      return
+    }
+    if (!Number.isInteger(Number(formData.get('categoryId'))) || Number(formData.get('categoryId')) <= 0) {
+      setFormMessage({ type: 'error', text: 'Selecione uma categoria válida.' })
+      return
+    }
+    const imgUrl = formData.get('imgUrl').trim()
+    const imgUrlError = validateUrl(imgUrl, 'a imagem')
+    if (imgUrlError) {
+      setFormMessage({ type: 'error', text: imgUrlError })
       return
     }
 
     const item = {
-      name: formData.get('name').trim(),
-      buyPrice,
-      buyDate: parsedBuyDate,
+      name: name.trim(),
+      buyPrice: Number(buyPriceValue),
+      buyDate,
       categoryId: Number(formData.get('categoryId')),
     }
-    const imgUrl = formData.get('imgUrl').trim()
     if (imgUrl) item.imgUrl = imgUrl
 
     setIsSubmitting(true)
@@ -97,11 +107,11 @@ function ItemForm({ categories, onItemCreated, onCategoryCreated }) {
   return (
     <section className="dashboard-panel form-panel" aria-labelledby="new-item-title">
       <div className="panel-heading"><div><p className="eyebrow">Estoque</p><h2 id="new-item-title">Adicionar item</h2></div></div>
-      <form className="dashboard-form" onSubmit={handleSubmit}>
+      <form className="dashboard-form" onSubmit={handleSubmit} noValidate>
         <label>Nome do item<input name="name" placeholder="Ex.: Jaqueta jeans" required /></label>
         <div className="form-grid">
           <label>Preço de compra<input name="buyPrice" type="number" min="0.01" step="0.01" placeholder="0,00" required /></label>
-          <label>Data da compra<input name="buyDate" type="date" lang="pt-BR" max={new Date().toISOString().slice(0, 10)} value={buyDate} onChange={(event) => { setBuyDate(event.target.value); setFormMessage(null) }} required /></label>
+          <label>Data da compra<input name="buyDate" type="date" lang="pt-BR" max={getTodayLocalDate()} value={buyDate} onChange={(event) => { setBuyDate(event.target.value); setFormMessage(null) }} required /></label>
         </div>
         <label>Imagem <span className="optional-label">(opcional)</span><input name="imgUrl" type="url" placeholder="https://..." /></label>
         <label>Categoria
@@ -113,7 +123,7 @@ function ItemForm({ categories, onItemCreated, onCategoryCreated }) {
             <button className="inline-action" type="button" onClick={() => setQuickCategoryOpen((open) => !open)}>{quickCategoryOpen ? 'Fechar' : '+ Nova categoria'}</button>
           </div>
         </label>
-        {quickCategoryOpen && <div className="quick-category"><label>Nome da nova categoria<input value={quickCategoryName} onChange={(event) => setQuickCategoryName(event.target.value)} placeholder="Ex.: Calçados" required /></label><button className="secondary-button" type="button" onClick={handleQuickCategorySubmit} disabled={isSubmitting || !quickCategoryName.trim()}>Criar categoria</button></div>}
+        {quickCategoryOpen && <div className="quick-category"><label>Nome da nova categoria<input value={quickCategoryName} onChange={(event) => setQuickCategoryName(event.target.value)} placeholder="Ex.: Calçados" required /></label><button className="secondary-button" type="button" onClick={handleQuickCategorySubmit} disabled={isSubmitting}>Criar categoria</button></div>}
         {formMessage && <output className={`form-message form-${formMessage.type}`} role={formMessage.type === 'error' ? 'alert' : undefined}>{formMessage.text}</output>}
         <button className="cta-button" type="submit" disabled={isSubmitting || categories.length === 0}>{isSubmitting ? 'Salvando...' : 'Adicionar ao estoque'}</button>
         {categories.length === 0 && <p className="form-hint">Crie uma categoria antes de adicionar um item.</p>}
