@@ -15,6 +15,8 @@ import com.resaletracker.financialapi.services.exceptions.ResourceNotFoundExcept
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -147,8 +149,26 @@ public class ItemService {
             throw new ResourceNotFoundException(ITEM_NOT_FOUND_MESSAGE + itemId + ITEM_NOT_FOUND_FOR_USER);
         }
 
-        if (itemUpdateDTO.getSellDate() != null && itemUpdateDTO.getSellDate().isBefore(item.getBuyDate())) {
-            throw new BusinessException("Sell date cannot be before buy date");
+        LocalDate buyDate = itemUpdateDTO.getBuyDate() != null
+                ? itemUpdateDTO.getBuyDate()
+                : item.getBuyDate();
+        LocalDate sellDate = itemUpdateDTO.getSellDate() != null
+                ? itemUpdateDTO.getSellDate()
+                : item.getSellDate();
+        BigDecimal sellPrice = itemUpdateDTO.getSellPrice() != null
+                ? itemUpdateDTO.getSellPrice()
+                : item.getSellPrice();
+        ItemStatus status = itemUpdateDTO.getStatus() != null
+                ? itemUpdateDTO.getStatus()
+                : item.getStatus();
+
+        if (status == ItemStatus.SOLD) {
+            if (sellPrice == null || sellDate == null) {
+                throw new BusinessException("A sold item must have a sale price and date.");
+            }
+            if (sellDate.isBefore(buyDate)) {
+                throw new BusinessException("Sell date cannot be before buy date");
+            }
         }
 
         if (itemUpdateDTO.getName() != null) item.setName(itemUpdateDTO.getName());
@@ -164,14 +184,12 @@ public class ItemService {
             item.setCategory(category);
         }
 
-        if (itemUpdateDTO.getStatus() != null) {
-            item.setStatus(itemUpdateDTO.getStatus());
-            if (item.getStatus() == ItemStatus.AVAILABLE) {
-                item.setSellPrice(null);
-                item.setSellDate(null);
-                item.setProfit(null);
-                item.setMargin(null);
-            }
+        item.setStatus(status);
+        if (status == ItemStatus.AVAILABLE) {
+            item.setSellPrice(null);
+            item.setSellDate(null);
+            item.setProfit(null);
+            item.setMargin(null);
         }
 
         if (item.getStatus() == ItemStatus.SOLD) {
