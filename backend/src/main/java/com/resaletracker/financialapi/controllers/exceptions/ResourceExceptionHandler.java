@@ -1,18 +1,43 @@
 package com.resaletracker.financialapi.controllers.exceptions;
 
 import com.resaletracker.financialapi.services.exceptions.BusinessException;
+import com.resaletracker.financialapi.services.exceptions.IdempotencyConflictException;
 import com.resaletracker.financialapi.services.exceptions.ResourceNotFoundException;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-
 import org.springframework.dao.DataIntegrityViolationException;
+
 import java.time.Instant;
 
 @ControllerAdvice
 public class ResourceExceptionHandler {
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<StandardError> idempotencyConflict(IdempotencyConflictException e, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        StandardError err = new StandardError(Instant.now(), status.value(), "Idempotency conflict", e.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<StandardError> constraintViolation(
+            ConstraintViolationException e,
+            HttpServletRequest request
+    ) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        StandardError err = new StandardError(
+                Instant.now(),
+                status.value(),
+                "Validation error",
+                e.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(status).body(err);
+    }
 
     /**
      * This method is triggered whenever a ResourceNotFoundException is thrown from any controller.
