@@ -1,7 +1,6 @@
 # Blueprint do Render: cria o Web Service (a API) que conecta no banco PostgreSQL do SUPABASE.
 # Para usar: Render -> Blueprint -> New Blueprint -> apontar para este repositório.
-# NOTA: o health check usa /v3/api-docs (endpoint OpenAPI público via permitAll no SecurityConfig),
-# que retorna HTTP 200 direto (sem redirect).
+# NOTA: o health check usa /ping, endpoint dedicado que permanece público em produção.
 
 services:
   - type: web
@@ -11,7 +10,7 @@ services:
     # O backend está numa subpasta do repositório (repo raiz = Projeto_Final)
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /v3/api-docs
+    healthCheckPath: /ping
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
@@ -29,4 +28,3 @@ services:
         sync: false
       - key: PROD_JWT_SECRET
         sync: false
-
