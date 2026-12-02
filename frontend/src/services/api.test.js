@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { getToken, saveToken } from "./session.js";
+import { clearToken, getToken, saveToken } from "./session.js";
 
 const originalFetch = globalThis.fetch;
 const originalLocalStorage = globalThis.localStorage;
@@ -82,4 +82,47 @@ test("does not clear or notify when protected request succeeds", async () => {
     assert.equal(getToken(), "valid-token");
     assert.equal(notifications, 0);
     unsetHandler();
+});
+
+test("keeps the session active when a protected request is forbidden", async () => {
+    installStorage();
+    saveToken("valid-token");
+    let notifications = 0;
+    const { getCurrentUser, setUnauthorizedHandler } = await import("./api.js");
+    const unsetHandler = setUnauthorizedHandler(() => {
+        notifications += 1;
+    });
+    globalThis.fetch = async () => response(403, { message: "Forbidden" });
+
+    await assert.rejects(getCurrentUser("valid-token"), { status: 403 });
+    assert.equal(getToken(), "valid-token");
+    assert.equal(notifications, 0);
+    unsetHandler();
+});
+
+test("session helpers save, read, and clear the token", () => {
+    installStorage();
+    saveToken("session-token");
+    assert.equal(getToken(), "session-token");
+
+    clearToken();
+    assert.equal(getToken(), null);
+});
+
+test("translates backend validation messages into clear Portuguese", async () => {
+    const { ApiError } = await import("./api.js");
+
+    assert.equal(
+        new ApiError(400, "Buy price must be positive").message,
+        "O preço de compra deve ser maior que zero.",
+    );
+    assert.equal(
+        new ApiError(422, "Sell date cannot be before buy date").message,
+        "A data de venda não pode ser anterior à data de compra.",
+    );
+    assert.equal(
+        new ApiError(400, "Name is mandatory").message,
+        "Informe um nome com pelo menos um caractere visível.",
+    );
+    assert.match(new ApiError(422, "Unexpected English backend text").message, /dados informados/);
 });
