@@ -1,4 +1,14 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+import { clearToken, getToken } from "./session.js";
+
+const API_URL = (import.meta.env?.VITE_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+    unauthorizedHandler = handler;
+    return () => {
+        if (unauthorizedHandler === handler) unauthorizedHandler = null;
+    };
+}
 
 export class ApiError extends Error {
     constructor(status, message) {
@@ -9,11 +19,16 @@ export class ApiError extends Error {
 }
 
 async function request(path, options = {}) {
-    const { headers, ...rest } = options;
+    const { headers, authRequired = false, ...rest } = options;
     const response = await fetch(`${API_URL}${path}`, {
         ...rest,
         headers: { "Content-Type": "application/json", ...headers },
     });
+    if (response.status === 401 && authRequired) {
+        const hadSession = Boolean(getToken());
+        clearToken();
+        if (hadSession) unauthorizedHandler?.();
+    }
     const contentType = response.headers.get("content-type") || "";
     const body = contentType.includes("application/json")
         ? await response.json()
@@ -29,6 +44,7 @@ async function request(path, options = {}) {
 function authorized(token, path, options = {}) {
     return request(path, {
         ...options,
+        authRequired: true,
         headers: { Authorization: `Bearer ${token}`, ...options.headers },
     });
 }
