@@ -60,3 +60,4 @@ Antes de modificar qualquer arquivo neste repositório, siga esta sequência:
 1. **Diagnóstico:** Leia as classes envolvidas (`Controller`, `Service`, `Repository`, `Entity`) e identifique impactos em transações, queries SQL geradas e contratos DTO.
 2. **Alteração Cirúrgica:** Modifique apenas o estritamente necessário para resolver o problema, mantendo compatibilidade total com os endpoints e testes existentes.
 3. **Validação:** Verifique se não foram introduzidos `System.out.println`, tipos `double`/`float`, brechas de IDOR ou novas queries $N+1$.
+4. **Testes:** Execute todos os testes unitários e de integração (`mvnw test`), garanta que os testes cubram todos os casos possíveis (falhas e acertos), e garanta que o build esteja limpo (`mvnw clean install`).
