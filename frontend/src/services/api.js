@@ -121,9 +121,10 @@ export function deleteItem(token, itemId) {
 export function getExpensesByItem(token, itemId) {
     return authorized(token, `/expense/item/${itemId}`);
 }
-export function createExpense(token, expense) {
+export function createExpense(token, expense, idempotencyKey) {
     return authorized(token, "/expense", {
         method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey },
         body: JSON.stringify(expense),
     });
 }
