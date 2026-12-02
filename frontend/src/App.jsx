@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import SiteHeader from './components/SiteHeader'
 import AuthPage from './pages/AuthPage'
 import HomePage from './pages/HomePage'
@@ -30,10 +30,10 @@ function App() {
     setRoute('login')
   }), [])
 
-  const navigate = (path) => {
+  const navigate = useCallback((path) => {
     window.history.pushState({}, '', path)
     setRoute(getRoute())
-  }
+  }, [])
 
   const handleAuthSuccess = (token) => {
     saveToken(token)
@@ -42,11 +42,11 @@ function App() {
     navigate(routes.user)
   }
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     clearToken()
     setIsAuthenticated(false)
     navigate(routes.home)
-  }
+  }, [navigate])
 
   return (
     <>
