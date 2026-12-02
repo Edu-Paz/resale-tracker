@@ -23,8 +23,7 @@ public class CategoryController {
     @PostMapping
     public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryInsertDTO categoryInsertDTO) {
         CategoryDTO newCategory = categoryService.createCategory(categoryInsertDTO);
-        URI uri = ServletUriComponentsBuilder.fromCurrentContextPath().path("/categories/{id}")
-                .buildAndExpand(newCategory.getId()).toUri();
+        URI uri = ServletUriComponentsBuilder.fromCurrentContextPath().path("/categories/{id}").buildAndExpand(newCategory.getId()).toUri();
         return ResponseEntity.created(uri).body(newCategory);
     }
 
