@@ -77,6 +77,10 @@ Content-Type: application/json
 }
 ```
 
+Unauthenticated requests to protected endpoints return `401 Unauthorized`.
+Authenticated users without permission receive `403 Forbidden`; endpoints that
+conceal another user's resource continue to return `404 Not Found`.
+
 Login allows up to five attempts per account in a 15-minute window by default.
 Successful authentication clears that account's attempt window. A throttled request
 returns `429 Too Many Requests`, a generic message, and a `Retry-After` header.
@@ -812,8 +816,9 @@ The `item` field in `ExpenseDTO` is an `ItemSummaryDTO` and contains only the it
   "timestamp": "2024-01-15T10:30:00Z",
   "status": 400,
   "error": "Bad Request",
-  "message": "Validation failed for object='itemInsertDTO'",
-  "path": "/items"
+  "message": "The request could not be completed because it conflicts with stored data.",
+  "path": "/categories",
+  "errorId": "a correlation identifier for server-side logs"
 }
 ```
 
@@ -828,4 +833,5 @@ The `item` field in `ExpenseDTO` is an `ItemSummaryDTO` and contains only the it
 - JWT tokens expire after 24 hours (86,400,000 ms)
 - Production requires `PROD_JWT_SECRET` with at least 32 UTF-8 bytes; the development key is rejected in the `prod` profile
 - CORS is profile-scoped: local Vite origins in development and the published Vercel origin in production
+- `/ping` is the public health endpoint used by Render. H2 Console is enabled only in the `dev` profile, and Swagger/OpenAPI is public only in `dev`; both are disabled or protected in production.
 - Passwords are hashed with BCrypt

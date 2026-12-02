@@ -10,11 +10,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @ControllerAdvice
 public class ResourceExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ResourceExceptionHandler.class);
 
     @ExceptionHandler(IdempotencyConflictException.class)
     public ResponseEntity<StandardError> idempotencyConflict(IdempotencyConflictException e, HttpServletRequest request) {
@@ -72,7 +77,17 @@ public class ResourceExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<StandardError> database(DataIntegrityViolationException e, HttpServletRequest request) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
-        StandardError err = new StandardError(Instant.now(), status.value(), "Database integrity violation", e.getMessage(), request.getRequestURI());
+        String errorId = UUID.randomUUID().toString();
+        String exceptionType = e.getClass().getSimpleName();
+        log.error("Database integrity violation. errorId={}, exceptionType={}", errorId, exceptionType);
+        StandardError err = new StandardError(
+                Instant.now(),
+                status.value(),
+                "Database integrity violation",
+                "The request could not be completed because it conflicts with stored data.",
+                request.getRequestURI(),
+                errorId
+        );
         return ResponseEntity.status(status).body(err);
     }
 }

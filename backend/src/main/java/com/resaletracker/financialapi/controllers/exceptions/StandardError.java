@@ -18,4 +18,15 @@ public class StandardError implements Serializable {
     private String error;
     private String message;
     private String path;
+    private String errorId;
+
+    public StandardError(
+            Instant timestamp,
+            Integer status,
+            String error,
+            String message,
+            String path
+    ) {
+        this(timestamp, status, error, message, path, null);
+    }
 }

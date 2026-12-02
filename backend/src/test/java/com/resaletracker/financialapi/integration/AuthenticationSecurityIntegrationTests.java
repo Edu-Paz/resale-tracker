@@ -5,6 +5,7 @@ import com.resaletracker.financialapi.repositories.UserRepository;
 import com.resaletracker.financialapi.services.TokenService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,8 @@ class AuthenticationSecurityIntegrationTests {
     private TokenService tokenService;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private Environment environment;
 
     @Test
     void protectedEndpointReturnsUnauthorizedWithoutAuthentication() throws Exception {
@@ -70,5 +73,36 @@ class AuthenticationSecurityIntegrationTests {
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, HttpHeaders.CONTENT_TYPE)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void developmentOnlyToolsRemainAvailableAndPingHasSecureHeaders() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "true",
+                environment.getProperty("spring.h2.console.enabled")
+        );
+
+        mockMvc.perform(get("/ping"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("X-Frame-Options", "SAMEORIGIN"));
+    }
+
+    @Test
+    void authenticatedUserCannotAccessAnotherUsersProfileButItemIdsStayHidden() throws Exception {
+        User user = userRepository.findById(1L).orElseThrow();
+        String token = tokenService.generateToken(user);
+
+        mockMvc.perform(get("/users/2").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/items/3").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound());
     }
 }
