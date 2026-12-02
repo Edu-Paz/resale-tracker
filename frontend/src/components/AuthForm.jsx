@@ -36,7 +36,7 @@ function setValidationMessage(event) {
     }
 }
 
-function AuthForm({ type, onNavigate, onAuthSuccess }) {
+function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
     const isLogin = type === "login";
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
@@ -95,6 +95,11 @@ function AuthForm({ type, onNavigate, onAuthSuccess }) {
     return (
         <>
             <form className="auth-form" onSubmit={handleSubmit}>
+                {sessionExpired && (
+                    <p className="form-message" role="status">
+                        Sua sessão expirou. Entre novamente para continuar.
+                    </p>
+                )}
                 <label>
                     Nome de usuário
                     <input
@@ -113,8 +118,8 @@ function AuthForm({ type, onNavigate, onAuthSuccess }) {
                     <input
                         type="password"
                         name="password"
-                        placeholder="Mínimo 6 caractéres"
-                        minLength="6"
+                        placeholder={isLogin ? "Sua senha" : "Mínimo 12 caracteres"}
+                        minLength={isLogin ? undefined : "12"}
                         required
                         aria-invalid={!isLogin && passwordMismatch}
                         className={
@@ -134,7 +139,7 @@ function AuthForm({ type, onNavigate, onAuthSuccess }) {
                             type="password"
                             name="passwordConfirmation"
                             placeholder="Repita sua senha"
-                            minLength="6"
+                            minLength="12"
                             required
                             aria-invalid={passwordMismatch}
                             className={passwordMismatch ? "input-error" : ""}
@@ -156,7 +161,7 @@ function AuthForm({ type, onNavigate, onAuthSuccess }) {
                         {successMessage}
                     </p>
                 )}
-                <button className="cta-button form-submit" type="submit">
+                <button className="cta-button form-submit" type="submit" disabled={isSubmitting}>
                     {isSubmitting
                         ? "Enviando..."
                         : isLogin

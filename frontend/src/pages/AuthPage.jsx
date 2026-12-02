@@ -13,7 +13,7 @@ const authContent = {
   },
 }
 
-function AuthPage({ type, onNavigate, onAuthSuccess }) {
+function AuthPage({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
   const content = authContent[type]
 
   return (
@@ -23,7 +23,7 @@ function AuthPage({ type, onNavigate, onAuthSuccess }) {
         <p className="eyebrow">Revendi / {content.eyebrow}</p>
         <h1 id="auth-title">{content.title}</h1>
         <p className="auth-intro">{content.intro}</p>
-        <AuthForm type={type} onNavigate={onNavigate} onAuthSuccess={onAuthSuccess} />
+        <AuthForm type={type} sessionExpired={sessionExpired} onNavigate={onNavigate} onAuthSuccess={onAuthSuccess} />
       </section>
     </main>
   )

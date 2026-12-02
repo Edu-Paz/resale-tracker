@@ -5,12 +5,14 @@ import HomePage from './pages/HomePage'
 import UserPage from './pages/UserPage'
 import { getRoute, routes } from './routes/appRoutes'
 import { clearToken, getToken, saveToken } from './services/session'
+import { setUnauthorizedHandler } from './services/api'
 import { useWakeUp } from './hooks/useWakeUp'
 import './index.css'
 
 function App() {
   const [route, setRoute] = useState(getRoute)
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getToken()))
+  const [sessionExpired, setSessionExpired] = useState(false)
 
   // Mantém o backend free do Render acordado (só em produção).
   useWakeUp()
@@ -21,6 +23,13 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
+  useEffect(() => setUnauthorizedHandler(() => {
+    setIsAuthenticated(false)
+    setSessionExpired(true)
+    window.history.replaceState({}, '', routes.login)
+    setRoute('login')
+  }), [])
+
   const navigate = (path) => {
     window.history.pushState({}, '', path)
     setRoute(getRoute())
@@ -29,6 +38,7 @@ function App() {
   const handleAuthSuccess = (token) => {
     saveToken(token)
     setIsAuthenticated(true)
+    setSessionExpired(false)
     navigate(routes.user)
   }
 
@@ -46,7 +56,7 @@ function App() {
         isAuthenticated={isAuthenticated}
         onLogout={handleLogout}
       />
-      {route === 'login' && <AuthPage type="login" onNavigate={navigate} onAuthSuccess={(token) => {
+      {route === 'login' && <AuthPage type="login" sessionExpired={sessionExpired} onNavigate={navigate} onAuthSuccess={(token) => {
         handleAuthSuccess(token)
       }} />}
       {route === 'register' && <AuthPage type="register" onNavigate={navigate} />}
