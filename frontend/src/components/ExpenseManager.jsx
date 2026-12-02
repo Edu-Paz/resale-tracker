@@ -18,6 +18,7 @@ function ExpenseManager({ item, onClose, onExpensesChanged }) {
   const [message, setMessage] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [idempotencyKey, setIdempotencyKey] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -41,12 +42,14 @@ function ExpenseManager({ item, onClose, onExpensesChanged }) {
     setName('')
     setAmount('')
     setEditingId(null)
+    setIdempotencyKey(null)
   }
 
   function editExpense(expense) {
     setEditingId(expense.id)
     setName(expense.name)
     setAmount(String(expense.amount))
+    setIdempotencyKey(null)
     setMessage(null)
   }
 
@@ -64,9 +67,15 @@ function ExpenseManager({ item, onClose, onExpensesChanged }) {
     setMessage(null)
     try {
       const token = getToken()
+      const requestKey = idempotencyKey || window.crypto.randomUUID()
+      if (!idempotencyKey) setIdempotencyKey(requestKey)
       const saved = editingId
         ? await updateExpense(token, editingId, { name: trimmedName, amount: parsedAmount })
-        : await createExpense(token, { name: trimmedName, amount: parsedAmount, itemId: item.id })
+        : await createExpense(
+            token,
+            { name: trimmedName, amount: parsedAmount, itemId: item.id },
+            requestKey,
+          )
       setExpenses((current) => {
         const nextExpenses = editingId
           ? current.map((expense) => expense.id === saved.id ? saved : expense)
@@ -114,8 +123,8 @@ function ExpenseManager({ item, onClose, onExpensesChanged }) {
         </div>
         <form className="dashboard-form expense-form" onSubmit={handleSubmit}>
           <div className="form-grid">
-            <label>Descrição<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Frete" required /></label>
-            <label>Valor<input value={amount} onChange={(event) => setAmount(event.target.value)} type="number" min="0.01" step="0.01" placeholder="0,00" required /></label>
+            <label>Descrição<input value={name} onChange={(event) => { setName(event.target.value); setIdempotencyKey(null) }} placeholder="Ex.: Frete" required /></label>
+            <label>Valor<input value={amount} onChange={(event) => { setAmount(event.target.value); setIdempotencyKey(null) }} type="number" min="0.01" step="0.01" placeholder="0,00" required /></label>
           </div>
           {message && <output className={`form-message form-${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{message.text}</output>}
           <div className="modal-actions">
