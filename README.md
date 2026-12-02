@@ -204,10 +204,13 @@ spring.datasource.driverClassName=org.postgresql.Driver
 spring.datasource.username=seu_usuario
 spring.datasource.password=sua_senha
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
-spring.jpa.hibernate.ddl-auto=update
+spring.jpa.hibernate.ddl-auto=validate
 api.jwt.secret=uma-chave-longa-e-segura-fornecida-pelo-ambiente
 api.jwt.expiration=86400000
 ```
+
+As alterações de schema em produção são aplicadas pelo Flyway a partir de
+`backend/src/main/resources/db/migration/`.
 
 Não versionar credenciais, chaves JWT ou arquivos `.env`. A chave presente na
 configuração de desenvolvimento deve ser substituída antes de qualquer deploy.
@@ -272,8 +275,9 @@ item.
 | `DELETE` | `/expense/{expenseId}` | Exclui uma despesa. |
 
 Respostas de validação e regras de negócio usam, conforme o caso, `400`,
-`403`, `404` ou `422`. O backend aplica as verificações de propriedade em todas
-as operações.
+`403`, `404`, `409` ou `422`. A criação de despesas exige o header
+`Idempotency-Key` para impedir duplicação em retries. O backend aplica as
+verificações de propriedade em todas as operações.
 
 Para exemplos completos de requests, responses e DTOs, consulte
 [frontend/API_REFERENCE.md](frontend/API_REFERENCE.md).
@@ -302,7 +306,7 @@ Para exemplos completos de requests, responses e DTOs, consulte
 - Senhas armazenadas com BCrypt.
 - Endpoints de login e registro são públicos; os demais exigem JWT.
 - Usuários só acessam seus próprios usuários, categorias, itens e despesas.
-- CORS configurado explicitamente para origens de desenvolvimento.
+- CORS configurado explicitamente para origens de desenvolvimento e produção.
 - H2 Console destinado somente ao desenvolvimento local.
 
 ## Estrutura do repositório
