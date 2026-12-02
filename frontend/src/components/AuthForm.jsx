@@ -1,17 +1,16 @@
+import { tw } from '../tailwindClasses.js'
 import { useState } from "react";
 import { routes } from "../routes/appRoutes";
 import { ApiError, login, register } from "../services/api";
+import { validateVisibleText } from "../utils/formValidation";
 import AppLink from "./AppLink";
 
 function getErrorMessage(error, isLogin) {
     if (error instanceof ApiError) {
-        if (error.status === 400) return error.message;
-        if (error.status === 403 && isLogin)
-            return error.message || "Usuário ou senha inválidos.";
-        if (error.status === 404)
-            return "Serviço de autenticação não encontrado.";
-        if (error.status >= 500)
-            return "O servidor está indisponível no momento.";
+        if (isLogin && (error.status === 400 || error.status === 401 || error.status === 403))
+            return "Usuário ou senha inválidos.";
+        if (error.status === 404) return "Serviço de autenticação não encontrado.";
+        if (error.status >= 500) return "O servidor está indisponível no momento.";
         return error.message;
     }
 
@@ -65,6 +64,27 @@ function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
         setErrorMessage("");
         setSuccessMessage("");
 
+        const usernameError = validateVisibleText(username, "um nome de usuário");
+        if (usernameError) {
+            setErrorMessage(usernameError);
+            return;
+        }
+        if (!isLogin && (username.length < 3 || username.length > 20)) {
+            setErrorMessage("O nome de usuário deve ter entre 3 e 20 caracteres.");
+            return;
+        }
+        if (validateVisibleText(password, "uma senha")) {
+            setErrorMessage("Informe uma senha com pelo menos um caractere visível.");
+            return;
+        }
+        if (!isLogin && password.length < 12) {
+            setErrorMessage("A senha deve ter pelo menos 12 caracteres.");
+            return;
+        }
+        if (!isLogin && validateVisibleText(passwordConfirmation, "a confirmação da senha")) {
+            setErrorMessage("Informe a confirmação da senha.");
+            return;
+        }
         if (!isLogin && password !== passwordConfirmation) {
             setPasswordMismatch(true);
             setErrorMessage("As senhas precisam ser iguais.");
@@ -94,9 +114,9 @@ function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
 
     return (
         <>
-            <form className="auth-form" onSubmit={handleSubmit}>
+            <form className={tw("auth-form")} onSubmit={handleSubmit} noValidate>
                 {sessionExpired && (
-                    <p className="form-message" role="status">
+                    <p className={tw("form-message")} role="status">
                         Sua sessão expirou. Entre novamente para continuar.
                     </p>
                 )}
@@ -122,9 +142,7 @@ function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
                         minLength={isLogin ? undefined : "12"}
                         required
                         aria-invalid={!isLogin && passwordMismatch}
-                        className={
-                            !isLogin && passwordMismatch ? "input-error" : ""
-                        }
+                        className={tw(!isLogin && passwordMismatch && 'input-error')}
                         onInvalid={setValidationMessage}
                         onInput={(event) => {
                             setValidationMessage(event);
@@ -142,7 +160,7 @@ function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
                             minLength="12"
                             required
                             aria-invalid={passwordMismatch}
-                            className={passwordMismatch ? "input-error" : ""}
+                            className={tw(passwordMismatch && 'input-error')}
                             onInvalid={setValidationMessage}
                             onInput={(event) => {
                                 setValidationMessage(event);
@@ -152,16 +170,16 @@ function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
                     </label>
                 )}
                 {errorMessage && (
-                    <p className="form-message form-error" role="alert">
+                    <p className={tw("form-message form-error")} role="alert">
                         {errorMessage}
                     </p>
                 )}
                 {successMessage && (
-                    <p className="form-message form-success" role="status">
+                    <p className={tw("form-message form-success")} role="status">
                         {successMessage}
                     </p>
                 )}
-                <button className="cta-button form-submit" type="submit" disabled={isSubmitting}>
+                <button className={tw("cta-button form-submit")} type="submit" disabled={isSubmitting}>
                     {isSubmitting
                         ? "Enviando..."
                         : isLogin
@@ -170,7 +188,7 @@ function AuthForm({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
                 </button>
             </form>
 
-            <p className="auth-switch">
+            <p className={tw("auth-switch")}>
                 {isLogin ? "Ainda não tem uma conta?" : "Já tem uma conta?"}{" "}
                 <AppLink
                     href={isLogin ? routes.register : routes.login}

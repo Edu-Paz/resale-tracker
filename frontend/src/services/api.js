@@ -12,10 +12,65 @@ export function setUnauthorizedHandler(handler) {
 
 export class ApiError extends Error {
     constructor(status, message) {
-        super(message);
+        super(getFriendlyErrorMessage(status, message));
         this.name = "ApiError";
         this.status = status;
     }
+}
+
+function getFriendlyErrorMessage(status, message) {
+    const rawMessage = typeof message === "string" ? message.trim() : "";
+    const normalized = rawMessage.toLowerCase();
+
+    if (/sell date cannot be before buy date|sell date.*before.*buy date/.test(normalized)) {
+        return "A data de venda não pode ser anterior à data de compra.";
+    }
+    if (/buy date cannot be in the future/.test(normalized)) {
+        return "A data de compra não pode ser futura.";
+    }
+    if (/sell date cannot be in the future/.test(normalized)) {
+        return "A data de venda não pode ser futura.";
+    }
+    if (/buy price must be positive/.test(normalized)) {
+        return "O preço de compra deve ser maior que zero.";
+    }
+    if (/sell price must be positive/.test(normalized)) {
+        return "O preço de venda deve ser maior que zero.";
+    }
+    if (/amount must be positive/.test(normalized)) {
+        return "O valor do gasto deve ser maior que zero.";
+    }
+    if (/amount is mandatory/.test(normalized)) {
+        return "Informe o valor do gasto.";
+    }
+    if (/name is mandatory|category name cannot be blank|name cannot be blank/.test(normalized)) {
+        return "Informe um nome com pelo menos um caractere visível.";
+    }
+    if (/username must be between 3 and 20 characters/.test(normalized)) {
+        return "O nome de usuário deve ter entre 3 e 20 caracteres.";
+    }
+    if (/username cannot be blank/.test(normalized)) {
+        return "Informe um nome de usuário com pelo menos um caractere visível.";
+    }
+    if (/invalid credentials|bad credentials/.test(normalized)) {
+        return "Usuário ou senha inválidos.";
+    }
+    if (/the request could not be completed because it conflicts with stored data/.test(normalized)) {
+        return "Não foi possível concluir a operação porque os dados entram em conflito com informações existentes.";
+    }
+
+    if (/[ãõáéíóúç]|não|informe|revise|categoria|usuário|senha|gasto|venda|compra|sessão|conexão/i.test(rawMessage)) {
+        return rawMessage;
+    }
+
+    if (status === 400) return "Confira os dados informados e tente novamente.";
+    if (status === 401) return "Usuário ou senha inválidos.";
+    if (status === 403) return "Você não tem permissão para realizar esta ação.";
+    if (status === 404) return "Não foi possível encontrar os dados solicitados.";
+    if (status === 409) return "Esta operação entrou em conflito com uma alteração existente. Atualize os dados e tente novamente.";
+    if (status === 422) return "Os dados informados não atendem às regras da operação. Revise os campos e tente novamente.";
+    if (status >= 500) return "O serviço está indisponível no momento. Tente novamente mais tarde.";
+    return "Não foi possível concluir a solicitação. Tente novamente.";
 }
 
 async function request(path, options = {}) {

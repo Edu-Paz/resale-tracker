@@ -1,3 +1,4 @@
+import { tw } from '../tailwindClasses.js'
 import { useState } from "react";
 import { ApiError, createCategory } from "../services/api";
 import { getToken } from "../services/session";
@@ -16,12 +17,20 @@ function CategoryForm({ categories, onCategoryCreated }) {
         if (isSubmitting) return;
 
         const form = event.currentTarget;
+        const name = new FormData(form).get("name");
+        if (typeof name !== "string" || !name.trim()) {
+            setFormMessage({
+                type: "error",
+                text: "Informe um nome de categoria com pelo menos um caractere visível.",
+            });
+            return;
+        }
         setIsSubmitting(true);
         setFormMessage(null);
 
         try {
             const category = await createCategory(getToken(), {
-                name: new FormData(form).get("name").trim(),
+                name: name.trim(),
             });
             onCategoryCreated(category);
             setFormMessage({
@@ -48,18 +57,19 @@ function CategoryForm({ categories, onCategoryCreated }) {
 
     return (
         <section
-            className="dashboard-panel form-panel"
+            className={tw("dashboard-panel form-panel")}
             aria-labelledby="new-category-title">
-            <div className="panel-heading">
+            <div className={tw("panel-heading")}>
                 <div>
-                    <p className="eyebrow">Organização</p>
+                    <p className={tw("eyebrow")}>Organização</p>
                     <h2 id="new-category-title">Criar categoria</h2>
                 </div>
-                <span className="panel-count">{categories.length}</span>
+                <span className={tw("panel-count")}>{categories.length}</span>
             </div>
             <form
-                className="dashboard-form category-form"
-                onSubmit={handleSubmit}>
+                className={tw("dashboard-form category-form")}
+                    onSubmit={handleSubmit}
+                    noValidate>
                 <label>
                     Nome da categoria
                     <input
@@ -70,7 +80,7 @@ function CategoryForm({ categories, onCategoryCreated }) {
                 </label>
                 {formMessage && (
                     <p
-                        className={`form-message form-${formMessage.type}`}
+                        className={tw(`form-message form-${formMessage.type}`)}
                         role={
                             formMessage.type === "error" ? "alert" : "status"
                         }>
@@ -78,13 +88,13 @@ function CategoryForm({ categories, onCategoryCreated }) {
                     </p>
                 )}
                 <button
-                    className="cta-button"
+                    className={tw("cta-button")}
                     type="submit"
                     disabled={isSubmitting}>
                     {isSubmitting ? "Salvando..." : "Criar categoria"}
                 </button>
             </form>
-            <div className="category-list">
+            <div className={tw("category-list")}>
                 {categories.map((category) => (
                     <span key={category.id}>{category.name}</span>
                 ))}

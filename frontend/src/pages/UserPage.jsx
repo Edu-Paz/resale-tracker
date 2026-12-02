@@ -1,7 +1,10 @@
+import { tw } from '../tailwindClasses.js'
 import {useCallback, useEffect, useState} from 'react'
 import {ApiError, deleteItem, getCategories, getCurrentUser, getExpensesByItem, getFinancialSummary, getItems, sellItem, updateItem} from '../services/api'
 import {getToken} from '../services/session'
+import {useDialogAccessibility} from '../hooks/useDialogAccessibility'
 import {routes} from '../routes/appRoutes'
+import {getTodayLocalDate, parseDateInput, validateDateNotFuture, validateDateOrder, validatePositiveValue, validateUrl, validateVisibleText} from '../utils/formValidation'
 import CategoryForm from '../components/CategoryForm'
 import ItemForm from '../components/ItemForm'
 import ItemList from '../components/ItemList'
@@ -25,17 +28,6 @@ function getFormErrorMessage(error) {
     return 'Não foi possível concluir a operação. Tente novamente.'
 }
 
-function parseDateInput(value) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-    if (!match) return null
-
-    const [, year, month, day] = match
-    const date = new Date(Number(year), Number(month) - 1, Number(day))
-    if (date.getFullYear() !== Number(year) || date.getMonth() !== Number(month) - 1 || date.getDate() !== Number(day)) return null
-
-    return value
-}
-
 function formatCurrency(value) {
     return `R$ ${Number(value).toFixed(2).replace('.', ',')}`
 }
@@ -49,18 +41,13 @@ function formatDate(date) {
 }
 
 function validateItemFormInput({ name, buyPrice, buyDate, categoryId, status, sellPrice, sellDate }) {
-    const today = new Date().toISOString().slice(0, 10)
-
+    const nameError = validateVisibleText(name, 'um nome para o item')
+    if (nameError) return { error: nameError }
+    const buyPriceError = validatePositiveValue(buyPrice, 'preço de compra')
+    if (buyPriceError) return { error: buyPriceError }
+    const buyDateError = validateDateNotFuture(buyDate, 'compra')
+    if (buyDateError) return { error: buyDateError }
     const parsedBuyDate = parseDateInput(buyDate)
-    if (!parsedBuyDate) {
-        return { error: 'Digite uma data válida no formato DD/MM/AAAA.' }
-    }
-    if (parsedBuyDate > today) {
-        return { error: 'A data de compra não pode ser futura.' }
-    }
-    if (!Number.isFinite(buyPrice) || buyPrice <= 0) {
-        return { error: 'Preço de compra deve ser maior que zero.' }
-    }
     if (!Number.isInteger(categoryId) || categoryId <= 0) {
         return { error: 'Selecione uma categoria.' }
     }
@@ -69,21 +56,15 @@ function validateItemFormInput({ name, buyPrice, buyDate, categoryId, status, se
     let parsedSellPrice = null
 
     if (status === 'SOLD') {
+        const sellPriceError = validatePositiveValue(sellPrice, 'preço de venda')
+        if (sellPriceError) return { error: sellPriceError }
         parsedSellPrice = Number(sellPrice)
-        if (!Number.isFinite(parsedSellPrice) || parsedSellPrice <= 0) {
-            return { error: 'Preço de venda deve ser maior que zero.' }
-        }
 
+        const sellDateError = validateDateNotFuture(sellDate, 'venda')
+        if (sellDateError) return { error: sellDateError }
         parsedSellDate = parseDateInput(sellDate)
-        if (!parsedSellDate) {
-            return { error: 'Digite uma data válida no formato DD/MM/AAAA.' }
-        }
-        if (parsedSellDate > today) {
-            return { error: 'A data de venda não pode ser futura.' }
-        }
-        if (parsedSellDate < parsedBuyDate) {
-            return { error: 'A data de venda não pode ser anterior à data de compra.' }
-        }
+        const dateOrderError = validateDateOrder(parsedBuyDate, parsedSellDate, 'compra', 'venda')
+        if (dateOrderError) return { error: dateOrderError }
     }
 
     return {
@@ -110,24 +91,25 @@ function SellItemPanel({
     onPriceChange,
     onDateChange,
 }) {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = getTodayLocalDate()
+    const dialogRef = useDialogAccessibility(onClose, isSelling)
 
     return (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sell-item-title" onClick={onClose}>
-            <section className="dashboard-panel form-panel modal-form-panel" onClick={(event) => event.stopPropagation()}>
-            <div className="panel-heading">
+        <div ref={dialogRef} className={tw("modal-backdrop")} role="dialog" aria-modal="true" aria-labelledby="sell-item-title" tabIndex="-1" onClick={() => !isSelling && onClose()}>
+            <section className={tw("dashboard-panel form-panel modal-form-panel")} onClick={(event) => event.stopPropagation()}>
+            <div className={tw("panel-heading")}>
                 <div>
-                    <p className="eyebrow">Registrar venda</p>
+                    <p className={tw("eyebrow")}>Registrar venda</p>
                     <h2 id="sell-item-title">Vender «{sellingItem.name}»</h2>
                 </div>
-                <button className="inline-action" type="button" onClick={onClose}>Cancelar</button>
+                <button className={tw("inline-action")} type="button" onClick={onClose} disabled={isSelling}>Cancelar</button>
             </div>
-            <form className="dashboard-form" onSubmit={onSubmit}>
+            <form className={tw("dashboard-form")} onSubmit={onSubmit} noValidate>
                 <label>
                     <span>Preço de compra</span>
-                    <strong className="sell-readonly">{formatCurrency(sellingItem.buyPrice)}</strong>
+                    <strong className={tw("sell-readonly")}>{formatCurrency(sellingItem.buyPrice)}</strong>
                 </label>
-                <div className="form-grid">
+                <div className={tw("form-grid")}>
                     <label>
                         <span>Preço de venda</span>
                         <input
@@ -157,14 +139,14 @@ function SellItemPanel({
                 </div>
                 {sellMessage && (
                     <output
-                        className={`form-message form-${sellMessage.type}`}
+                        className={tw(`form-message form-${sellMessage.type}`)}
                         role={sellMessage.type === 'error' ? 'alert' : undefined}
                     >
                         {sellMessage.text}
                     </output>
                 )}
                 <button
-                    className="cta-button"
+                    className={tw("cta-button")}
                     type="submit"
                     disabled={isSelling || !sellPrice || !sellDate}
                 >
@@ -194,24 +176,25 @@ function EditItemPanel({
     onSellPriceChange,
     onSellDateChange,
 }) {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = getTodayLocalDate()
+    const dialogRef = useDialogAccessibility(onClose, isEditing)
 
     return (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-item-title" onClick={onClose}>
-            <section className="dashboard-panel form-panel modal-form-panel" aria-labelledby="edit-item-title" onClick={(event) => event.stopPropagation()}>
-            <div className="panel-heading">
+        <div ref={dialogRef} className={tw("modal-backdrop")} role="dialog" aria-modal="true" aria-labelledby="edit-item-title" tabIndex="-1" onClick={() => !isEditing && onClose()}>
+            <section className={tw("dashboard-panel form-panel modal-form-panel")} aria-labelledby="edit-item-title" onClick={(event) => event.stopPropagation()}>
+            <div className={tw("panel-heading")}>
                 <div>
-                    <p className="eyebrow">Atualizar estoque</p>
+                    <p className={tw("eyebrow")}>Atualizar estoque</p>
                     <h2 id="edit-item-title">Editar «{editingItem.name}»</h2>
                 </div>
-                <button className="inline-action" type="button" onClick={onClose}>Cancelar</button>
+                <button className={tw("inline-action")} type="button" onClick={onClose} disabled={isEditing}>Cancelar</button>
             </div>
-            <form className="dashboard-form" onSubmit={onSubmit}>
+            <form className={tw("dashboard-form")} onSubmit={onSubmit} noValidate>
                 <label>
                     <span>Nome do item</span>
                     <input name="name" defaultValue={editingItem.name} required />
                 </label>
-                <div className="form-grid">
+                <div className={tw("form-grid")}>
                     <label>
                         <span>Preço de compra</span>
                         <input
@@ -237,7 +220,7 @@ function EditItemPanel({
                     </label>
                 </div>
                 <label>
-                    <span>Imagem <span className="optional-label">(opcional)</span></span>
+                    <span>Imagem <span className={tw("optional-label")}>(opcional)</span></span>
                     <input
                         name="imgUrl"
                         type="url"
@@ -274,12 +257,12 @@ function EditItemPanel({
                     </select>
                 </label>
                 {editStatus === 'AVAILABLE' && editingItem.status === 'SOLD' && (
-                    <p className="form-hint">
+                    <p className={tw("form-hint")}>
                         Ao reverter o status para «Em estoque», os dados da venda (preço, data, lucro e margem) serão removidos e o saldo atualizado.
                     </p>
                 )}
                 {editStatus === 'SOLD' && (
-                    <div className="form-grid">
+                    <div className={tw("form-grid")}>
                         <label>
                             <span>Preço de venda</span>
                             <input
@@ -310,13 +293,13 @@ function EditItemPanel({
                 )}
                 {editMessage && (
                     <output
-                        className={`form-message form-${editMessage.type}`}
+                        className={tw(`form-message form-${editMessage.type}`)}
                         role={editMessage.type === 'error' ? 'alert' : undefined}
                     >
                         {editMessage.text}
                     </output>
                 )}
-                <button className="cta-button" type="submit" disabled={isEditing}>
+                <button className={tw("cta-button")} type="submit" disabled={isEditing}>
                     {isEditing ? 'Salvando...' : 'Salvar alterações'}
                 </button>
             </form>
@@ -326,21 +309,23 @@ function EditItemPanel({
 }
 
 function DeleteItemDialog({ item, error, isDeleting, onCancel, onConfirm }) {
+    const dialogRef = useDialogAccessibility(onCancel, isDeleting, Boolean(item))
+
     if (!item) return null
 
     return (
-        <dialog open className="modal-backdrop" aria-labelledby="delete-dialog-title" onClick={onCancel}>
-            <div className="modal-dialog" onClick={(event) => event.stopPropagation()}>
-                <p className="eyebrow">Confirmação</p>
+        <div ref={dialogRef} className={tw("modal-backdrop")} role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" tabIndex="-1" onClick={() => !isDeleting && onCancel()}>
+            <div className={tw("modal-dialog")} onClick={(event) => event.stopPropagation()}>
+                <p className={tw("eyebrow")}>Confirmação</p>
                 <h3 id="delete-dialog-title">Excluir «{item.name}»?</h3>
                 <p>
                     Esta ação removerá a ficha do item permanentemente do seu estoque.
                     {item.status === 'SOLD' ? ' Como este item foi registrado como vendido, o saldo acumulado será recalculado.' : ''}
                 </p>
-                {error && <output className="form-message form-error" role="alert">{error}</output>}
-                <div className="modal-actions">
+                {error && <output className={tw("form-message form-error")} role="alert">{error}</output>}
+                <div className={tw("modal-actions")}>
                     <button
-                        className="secondary-button"
+                        className={tw("secondary-button")}
                         type="button"
                         onClick={onCancel}
                         disabled={isDeleting}
@@ -348,7 +333,7 @@ function DeleteItemDialog({ item, error, isDeleting, onCancel, onConfirm }) {
                         Cancelar
                     </button>
                     <button
-                        className="destructive-button destructive-button--fill"
+                        className={tw("destructive-button destructive-button--fill")}
                         type="button"
                         onClick={onConfirm}
                         disabled={isDeleting}
@@ -357,7 +342,7 @@ function DeleteItemDialog({ item, error, isDeleting, onCancel, onConfirm }) {
                     </button>
                 </div>
             </div>
-        </dialog>
+        </div>
     )
 }
 
@@ -377,54 +362,57 @@ function OverviewTab({
 
     return (
         <>
-            <section className="metric-grid" aria-label="Resumo financeiro">
-                <article className="metric-card metric-card-highlight">
-                    <span className="user-label">Saldo acumulado</span>
+            <section className={tw("metric-grid")} aria-label="Resumo financeiro">
+                <article className={tw(
+                    'metric-card',
+                    Number(user.balance) < 0 ? 'metric-card-negative' : 'metric-card-highlight',
+                )}>
+                    <span className={tw("user-label")}>Saldo acumulado</span>
                     <strong>{formatCurrency(user.balance)}</strong>
-                    <span className="metric-detail">Resultado atual</span>
+                    <span className={tw("metric-detail")}>Resultado atual</span>
                 </article>
-                <article className="metric-card">
-                    <span className="user-label">Lucro realizado</span>
-                    <strong className="metric-profit">{formatCurrency(financialSummary?.totalProfit ?? 0)}</strong>
-                    <span className="metric-detail">{soldCount} {soldCountLabel}</span>
+                <article className={tw("metric-card")}>
+                    <span className={tw("user-label")}>Lucro realizado</span>
+                    <strong className={tw("metric-profit")}>{formatCurrency(financialSummary?.totalProfit ?? 0)}</strong>
+                    <span className={tw("metric-detail")}>{soldCount} {soldCountLabel}</span>
                 </article>
-                <article className="metric-card">
-                    <span className="user-label">Prejuízo acumulado</span>
-                    <strong className="metric-loss">{formatCurrency(financialSummary?.totalLoss ?? 0)}</strong>
-                    <span className="metric-detail">Vendas abaixo do custo</span>
+                <article className={tw("metric-card")}>
+                    <span className={tw("user-label")}>Prejuízo acumulado</span>
+                    <strong className={tw("metric-loss")}>{formatCurrency(financialSummary?.totalLoss ?? 0)}</strong>
+                    <span className={tw("metric-detail")}>Vendas abaixo do custo</span>
                 </article>
-                <article className="metric-card">
-                    <span className="user-label">Margem média</span>
+                <article className={tw("metric-card")}>
+                    <span className={tw("user-label")}>Margem média</span>
                     <strong>{formatPercentage(financialSummary?.averageMargin)}</strong>
-                    <span className="metric-detail">{availableCount} itens aguardando venda</span>
+                    <span className={tw("metric-detail")}>{availableCount} itens aguardando venda</span>
                 </article>
             </section>
 
-            <div className="dashboard-columns">
-                <section className="dashboard-panel" aria-labelledby="available-title">
-                    <div className="panel-heading">
+            <div className={tw("dashboard-columns")}>
+                <section className={tw("dashboard-panel")} aria-labelledby="available-title">
+                    <div className={tw("panel-heading")}>
                         <div>
-                            <p className="eyebrow">Estoque ativo</p>
+                            <p className={tw("eyebrow")}>Estoque ativo</p>
                             <h2 id="available-title">Itens à venda</h2>
                         </div>
-                        <span className="panel-count">{availableItems.length}</span>
+                        <span className={tw("panel-count")}>{availableItems.length}</span>
                     </div>
                     {availableItems.length === 0 ? (
-                        <p className="empty-state">Nenhum item disponível para venda.</p>
+                        <p className={tw("empty-state")}>Nenhum item disponível para venda.</p>
                     ) : (
-                        <ul className="item-list">
+                        <ul className={tw("item-list")}>
                             {availableItems.slice(0, 5).map((item) => (
-                                <li className="item-row available" key={item.id}>
+                                <li className={tw("item-row available")} key={item.id}>
                                     <div>
                                         <strong>{item.name}</strong>
                                         <span>{item.category?.name || 'Sem categoria'}</span>
                                     </div>
-                                    <div className="item-actions">
+                                    <div className={tw("item-actions")}>
                                         <strong>{formatCurrency(item.buyPrice)}</strong>
-                                        <span className="stock-tag">Em estoque</span>
-                                        <div className="item-actions-buttons">
+                                        <span className={tw("stock-tag")}>Em estoque</span>
+                                        <div className={tw("item-actions-buttons")}>
                                             <button
-                                                className="secondary-button"
+                                                className={tw("secondary-button")}
                                                 type="button"
                                                 onClick={() => onEditItem(item)}
                                                 aria-label={`Editar ${item.name}`}
@@ -432,7 +420,7 @@ function OverviewTab({
                                                 Editar
                                             </button>
                                             <button
-                                                className="secondary-button"
+                                                className={tw("secondary-button")}
                                                 type="button"
                                                 onClick={() => onSellItem(item)}
                                                 aria-label={`Vender ${item.name}`}
@@ -447,29 +435,29 @@ function OverviewTab({
                     )}
                 </section>
 
-                <section className="dashboard-panel" aria-labelledby="activity-title">
-                    <div className="panel-heading">
+                <section className={tw("dashboard-panel")} aria-labelledby="activity-title">
+                    <div className={tw("panel-heading")}>
                         <div>
-                            <p className="eyebrow">Histórico</p>
+                            <p className={tw("eyebrow")}>Histórico</p>
                             <h2 id="activity-title">Últimas vendas</h2>
                         </div>
-                        <span className="panel-count">{soldCount}</span>
+                        <span className={tw("panel-count")}>{soldCount}</span>
                     </div>
                     {soldItems.length === 0 ? (
-                        <p className="empty-state">Suas vendas concluídas aparecerão aqui.</p>
+                        <p className={tw("empty-state")}>Suas vendas concluídas aparecerão aqui.</p>
                     ) : (
-                        <div className="item-list">
+                        <div className={tw("item-list")}>
                             {soldItems.slice(-5).reverse().map((item) => (
-                                <article className="item-row sold" key={item.id}>
+                                <article className={tw("item-row sold")} key={item.id}>
                                     <div>
                                         <strong>{item.name}</strong>
                                         <span>Compra: {formatCurrency(item.buyPrice)} · Venda: {formatCurrency(item.sellPrice)}</span>
                                         <span>{formatDate(item.sellDate)}</span>
                                     </div>
-                                    <div className="item-actions-buttons">
+                                    <div className={tw("item-actions-buttons")}>
                                         <ResultBadge profit={item.profit} margin={item.margin} />
                                         <button
-                                            className="secondary-button"
+                                            className={tw("secondary-button")}
                                             type="button"
                                             onClick={() => onEditItem(item)}
                                             aria-label={`Editar ${item.name}`}
@@ -484,7 +472,7 @@ function OverviewTab({
                 </section>
             </div>
 
-            <section className="dashboard-footer" aria-label="Resumo da conta">
+            <section className={tw("dashboard-footer")} aria-label="Resumo da conta">
                 <span><strong>{categories.length}</strong> {categoriesCountLabel}</span>
                 <span><strong>{formatCurrency(financialSummary?.totalExpenses ?? 0)}</strong> em gastos adicionais</span>
             </section>
@@ -498,6 +486,8 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
     const [categories, setCategories] = useState([])
     const [financialSummary, setFinancialSummary] = useState(null)
     const [errorMessage, setErrorMessage] = useState('')
+    const [isLoading, setIsLoading] = useState(true)
+    const [reloadKey, setReloadKey] = useState(0)
     const activeTab = initialTab
     const [sellingItem, setSellingItem] = useState(null)
     const [sellPrice, setSellPrice] = useState('')
@@ -529,38 +519,50 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
     }
 
     useEffect(() => {
+        let active = true
         const token = getToken()
         if (!token) {
             onNavigate(routes.login)
-            return
+            return () => { active = false }
         }
 
-        Promise.all([getCurrentUser(token), getFinancialSummary(token), getItems(token), getCategories(token)])
-        .then(async ([currentUser, summary, userItems, userCategories]) => {
+        async function loadDashboard() {
+            const [currentUser, summary, userItems, userCategories] = await Promise.all([
+                getCurrentUser(token),
+                getFinancialSummary(token),
+                getItems(token),
+                getCategories(token),
+            ])
             const expenseData = await Promise.all(userItems.map(async (item) => {
                 const expenses = await getExpensesByItem(token, item.id)
                 return [item.id, expenses]
             }))
+
+            if (!active) return
+
             const expensesByItem = new Map(expenseData)
             setUser(currentUser)
             setFinancialSummary(summary)
-            setItems(userItems.map((item) => {
-                const itemExpenses = expensesByItem.get(item.id) || []
-                return {
-                    ...item,
-                    expenses: itemExpenses,
-                }
-            }))
-                setCategories(userCategories)
-            })
+            setItems(userItems.map((item) => ({
+                ...item,
+                expenses: expensesByItem.get(item.id) || [],
+            })))
+            setCategories(userCategories)
+        }
+
+        loadDashboard()
             .catch((error) => {
-                if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-                    onLogout()
-                    return
-                }
-                setErrorMessage('Não foi possível carregar seus dados. Tente novamente.')
+                if (!active || (error instanceof ApiError && error.status === 401)) return
+                setErrorMessage(error instanceof ApiError && error.status === 403
+                    ? 'Você não tem acesso a esses dados. Confira sua conta e tente novamente.'
+                    : 'Não foi possível carregar seus dados. Verifique sua conexão e tente novamente.')
             })
-    }, [onNavigate, onLogout])
+            .finally(() => {
+                if (active) setIsLoading(false)
+            })
+
+        return () => { active = false }
+    }, [onNavigate, reloadKey])
 
     function handleLogout() {
         onLogout()
@@ -672,6 +674,11 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
 
         const item = validation.data
         const imgUrl = formData.get('imgUrl')?.trim()
+        const imgUrlError = validateUrl(imgUrl, 'a imagem')
+        if (imgUrlError) {
+            setEditMessage({ type: 'error', text: imgUrlError })
+            return
+        }
         if (imgUrl) item.imgUrl = imgUrl
 
         setIsEditing(true)
@@ -703,27 +710,24 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
         if (isSelling || !sellingItem) return
 
         const token = getToken()
+        const sellDateError = validateDateNotFuture(sellDate, 'venda')
+        if (sellDateError) {
+            setSellMessage({ type: 'error', text: sellDateError })
+            return
+        }
         const parsedSellDate = parseDateInput(sellDate)
-        const today = new Date().toISOString().slice(0, 10)
-
-        if (!parsedSellDate) {
-            setSellMessage({ type: 'error', text: 'Digite uma data válida no formato DD/MM/AAAA.' })
-            return
-        }
-        if (parsedSellDate > today) {
-            setSellMessage({ type: 'error', text: 'A data de venda não pode ser futura.' })
-            return
-        }
-        if (sellingItem.buyDate && parsedSellDate < sellingItem.buyDate) {
-            setSellMessage({type: 'error', text: 'A data de venda não pode ser anterior à data de compra.'})
+        const dateOrderError = validateDateOrder(sellingItem.buyDate, parsedSellDate, 'compra', 'venda')
+        if (dateOrderError) {
+            setSellMessage({ type: 'error', text: dateOrderError })
             return
         }
 
+        const priceError = validatePositiveValue(sellPrice, 'preço de venda')
+        if (priceError) {
+            setSellMessage({type: 'error', text: priceError})
+            return
+        }
         const price = Number(sellPrice)
-        if (!Number.isFinite(price) || price <= 0) {
-            setSellMessage({type: 'error', text: 'Preço de venda deve ser maior que zero.'})
-            return
-        }
 
         setIsSelling(true)
         setSellMessage(null)
@@ -753,39 +757,55 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
     }
 
     if (errorMessage) {
-        return <main className="user-main"><p className="form-message form-error" role="alert">{errorMessage}</p></main>
+        return (
+            <main className={tw("user-main")} tabIndex="-1">
+                <section className={tw("dashboard-panel")} aria-labelledby="dashboard-error-title">
+                    <h1 id="dashboard-error-title">Não foi possível carregar o painel</h1>
+                    <p className={tw("form-message form-error")} role="alert">{errorMessage}</p>
+                    <button className={tw("cta-button")} type="button" onClick={() => {
+                        setIsLoading(true)
+                        setErrorMessage('')
+                        setReloadKey((key) => key + 1)
+                    }}>
+                        Tentar novamente
+                    </button>
+                </section>
+            </main>
+        )
     }
 
-    if (!user) {
-        return <main className="user-main"><output className="user-loading"><span className="user-loading-dot" aria-hidden="true"></span> Carregando seus dados...</output></main>
+    if (isLoading || !user) {
+        return <main className={tw("user-main")} tabIndex="-1" aria-busy="true"><output className={tw("user-loading")} aria-live="polite"><span className={tw("user-loading-dot")} aria-hidden="true"></span> Carregando seus dados...</output></main>
     }
 
     const availableItems = items.filter((item) => item.status === 'AVAILABLE')
     const soldItems = items.filter((item) => item.status === 'SOLD')
 
     return (
-        <main className="user-main dashboard-main">
-            <div className="dashboard-shell">
-                <section className="dashboard-header" aria-labelledby="user-title">
+        <main className={tw("user-main dashboard-main")} tabIndex="-1">
+            <div className={tw("dashboard-shell")}>
+                <section className={tw("dashboard-header")} aria-labelledby="user-title">
                     <div>
-                        <p className="eyebrow">Painel de controle</p>
-                        <h1 id="user-title">Olá, <span className="dashboard-name">{user.username}</span>.</h1>
-                        <p className="dashboard-intro">Acompanhe o movimento da sua operação em um só lugar.</p>
+                        <p className={tw("eyebrow")}>Painel de controle</p>
+                        <h1 id="user-title">Olá, <span className={tw("dashboard-name")}>{user.username}</span>.</h1>
+                        <p className={tw("dashboard-intro")}>Acompanhe o movimento da sua operação em um só lugar.</p>
                     </div>
-                    <button className="secondary-button" type="button" onClick={handleLogout}>Sair</button>
+                    <button className={tw("secondary-button")} type="button" onClick={handleLogout}>Sair</button>
                 </section>
 
-                <nav className="dashboard-tabs" aria-label="Navegação do painel">
-                    <button className={activeTab === 'overview' ? 'dashboard-tab active' : 'dashboard-tab'}
+                <nav className={tw("dashboard-tabs")} aria-label="Navegação do painel">
+                    <button className={tw('dashboard-tab', activeTab === 'overview' && 'dashboard-tab-active')}
+                            aria-current={activeTab === 'overview' ? 'page' : undefined}
                             type="button" onClick={() => navigateToTab('overview')}>Visão geral
                     </button>
-                    <button className={activeTab === 'items' ? 'dashboard-tab active' : 'dashboard-tab'} type="button"
+                    <button className={tw('dashboard-tab', activeTab === 'items' && 'dashboard-tab-active')} aria-current={activeTab === 'items' ? 'page' : undefined} type="button"
                             onClick={() => navigateToTab('items')}>Itens
                     </button>
-                    <button className={activeTab === 'item' ? 'dashboard-tab active' : 'dashboard-tab'} type="button"
+                    <button className={tw('dashboard-tab', activeTab === 'item' && 'dashboard-tab-active')} aria-current={activeTab === 'item' ? 'page' : undefined} type="button"
                             onClick={() => navigateToTab('item')}>Adicionar item
                     </button>
-                    <button className={activeTab === 'category' || activeTab === 'categories' ? 'dashboard-tab active' : 'dashboard-tab'}
+                    <button className={tw('dashboard-tab', (activeTab === 'category' || activeTab === 'categories') && 'dashboard-tab-active')}
+                            aria-current={activeTab === 'category' || activeTab === 'categories' ? 'page' : undefined}
                             type="button" onClick={() => navigateToTab('categories')}>Categorias
                     </button>
                 </nav>
@@ -893,16 +913,18 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
                     />
                 )}
 
-                <DeleteItemDialog
-                    item={deletingItem}
-                    error={deleteError}
-                    isDeleting={isDeleting}
-                    onCancel={() => {
-                        setDeletingItem(null)
-                        setDeleteError(null)
-                    }}
-                    onConfirm={confirmDeleteItem}
-                />
+                {deletingItem && (
+                    <DeleteItemDialog
+                        item={deletingItem}
+                        error={deleteError}
+                        isDeleting={isDeleting}
+                        onCancel={() => {
+                            setDeletingItem(null)
+                            setDeleteError(null)
+                        }}
+                        onConfirm={confirmDeleteItem}
+                    />
+                )}
                 {expensesItem && (
                     <ExpenseManager
                         item={expensesItem}

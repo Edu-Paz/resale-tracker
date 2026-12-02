@@ -1,3 +1,4 @@
+import { tw } from '../tailwindClasses.js'
 import AuthForm from '../components/AuthForm'
 
 const authContent = {
@@ -17,12 +18,12 @@ function AuthPage({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
   const content = authContent[type]
 
   return (
-    <main className="auth-main">
-      <section className="auth-card" aria-labelledby="auth-title">
-        <img src="/icon_revendi.svg" alt="Revendi" className="auth-emblem" />
-        <p className="eyebrow">Revendi / {content.eyebrow}</p>
+    <main className={tw("auth-main")}>
+      <section className={tw("auth-card")} aria-labelledby="auth-title">
+        <img src="/icon_revendi.svg" alt="Revendi" className={tw("auth-emblem")} />
+        <p className={tw("eyebrow")}>Revendi / {content.eyebrow}</p>
         <h1 id="auth-title">{content.title}</h1>
-        <p className="auth-intro">{content.intro}</p>
+        <p className={tw("auth-intro")}>{content.intro}</p>
         <AuthForm type={type} sessionExpired={sessionExpired} onNavigate={onNavigate} onAuthSuccess={onAuthSuccess} />
       </section>
     </main>

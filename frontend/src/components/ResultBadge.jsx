@@ -1,3 +1,4 @@
+import { tw } from '../tailwindClasses.js'
 function ResultBadge({ profit, margin }) {
   const isProfit = Number(profit) >= 0
   const label = isProfit ? 'LUCRO' : 'PREJUÍZO'
@@ -6,13 +7,13 @@ function ResultBadge({ profit, margin }) {
 
   return (
     <span
-      className={`result-badge ${isProfit ? 'result-badge--profit' : 'result-badge--loss'}`}
+      className={tw(`result-badge ${isProfit ? 'result-badge--profit' : 'result-badge--loss'}`)}
       role="status"
       aria-label={`${label} de R$ ${value}`}
     >
-      <span className="result-badge__label">{label}</span>
-      <span className="result-badge__value">{isProfit ? '+' : '−'}R$ {value}</span>
-      <span className="result-badge__margin">({marginValue}%)</span>
+      <span className={tw("result-badge__label")}>{label}</span>
+      <span className={tw("result-badge__value")}>{isProfit ? '+' : '−'}R$ {value}</span>
+      <span className={tw("result-badge__margin")}>({marginValue}%)</span>
     </span>
   )
 }
