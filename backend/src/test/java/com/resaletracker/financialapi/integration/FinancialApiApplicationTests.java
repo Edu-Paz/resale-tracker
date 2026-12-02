@@ -1,4 +1,4 @@
-package com.resaletracker.financialapi;
+package com.resaletracker.financialapi.integration;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
