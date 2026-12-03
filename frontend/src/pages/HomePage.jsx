@@ -40,15 +40,20 @@ const steps = [
   },
 ]
 
-function HomePage({ onNavigate }) {
+function HomePage({ onNavigate, accountDeleted = false }) {
   return (
     <>
       <main>
+        {accountDeleted && (
+          <p className={tw('account-deleted-notice')} role="status">
+            Sua conta e os dados associados foram excluídos.
+          </p>
+        )}
         <section className={tw("hero")}>
           <span className={tw("hero-badge")}>Controle financeiro para revendedores</span>
           <h1>
             Otimize suas revendas e{' '}
-            <span className={tw("hero-highlight")}>maximize seus lucros</span>
+            <span className={tw("hero-highlight")}>acompanhe seus resultados</span>
           </h1>
           <p className={tw("hero-description")}>
             Registre compras, acompanhe seu estoque e descubra o resultado de cada venda em um só lugar.
@@ -61,7 +66,7 @@ function HomePage({ onNavigate }) {
               Criar conta
             </AppLink>
           </div>
-          <p className={tw("hero-trust")}>Sem mensalidade &bull; Seus dados em um só lugar &bull; Margens em tempo real</p>
+          <p className={tw("hero-trust")}>Compras organizadas &bull; Estoque acompanhado &bull; Resultado das vendas</p>
         </section>
 
         <section className={tw("preview container")}>
@@ -109,10 +114,10 @@ function HomePage({ onNavigate }) {
 
         <section className={tw("cta-banner container")}>
           <h2>Pronto para ter o controle real das suas revendas?</h2>
-          <p>Comece grátis e transforme cada item vendido em um número claro de lucro.</p>
+          <p>Organize sua operação e acompanhe o resultado de cada item vendido.</p>
           <div className={tw("hero-actions")}>
             <AppLink href={routes.register} className={tw("cta-button")} onNavigate={onNavigate}>
-              Criar conta gratuita
+              Criar conta
             </AppLink>
             <AppLink href={routes.login} className={tw("secondary-button")} onNavigate={onNavigate}>
               Já tenho conta
@@ -120,7 +125,7 @@ function HomePage({ onNavigate }) {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer onNavigate={onNavigate} />
     </>
   )
 }

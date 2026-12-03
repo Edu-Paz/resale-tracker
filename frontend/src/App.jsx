@@ -3,6 +3,7 @@ import SiteHeader from './components/SiteHeader'
 import AuthPage from './pages/AuthPage'
 import HomePage from './pages/HomePage'
 import UserPage from './pages/UserPage'
+import PrivacyPage from './pages/PrivacyPage'
 import { getRoute, routes } from './routes/appRoutes'
 import { clearToken, getToken, saveToken } from './services/session'
 import { setUnauthorizedHandler } from './services/api'
@@ -13,6 +14,7 @@ function App() {
   const [route, setRoute] = useState(getRoute)
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getToken()))
   const [sessionExpired, setSessionExpired] = useState(false)
+  const [accountDeleted, setAccountDeleted] = useState(false)
 
   // Mantém o backend free do Render acordado (só em produção).
   useWakeUp()
@@ -31,6 +33,7 @@ function App() {
   }), [])
 
   const navigate = useCallback((path) => {
+    setAccountDeleted(false)
     window.history.pushState({}, '', path)
     setRoute(getRoute())
   }, [])
@@ -48,6 +51,15 @@ function App() {
     navigate(routes.home)
   }, [navigate])
 
+  const handleAccountDeleted = useCallback(() => {
+    clearToken()
+    setIsAuthenticated(false)
+    setSessionExpired(false)
+    window.history.replaceState({}, '', routes.home)
+    setRoute('home')
+    setAccountDeleted(true)
+  }, [])
+
   return (
     <>
       <SiteHeader
@@ -61,12 +73,13 @@ function App() {
       }} />}
       {route === 'register' && <AuthPage type="register" onNavigate={navigate} />}
       {route === 'home' && (isAuthenticated
-        ? <UserPage onNavigate={navigate} onLogout={handleLogout} />
-        : <HomePage onNavigate={navigate} />)}
-      {route === 'user' && <UserPage onNavigate={navigate} onLogout={handleLogout} />}
-      {route === 'items' && <UserPage onNavigate={navigate} onLogout={handleLogout} initialTab="items" />}
-      {route === 'categories' && <UserPage onNavigate={navigate} onLogout={handleLogout} initialTab="categories" />}
-      {route === 'new-item' && <UserPage onNavigate={navigate} onLogout={handleLogout} initialTab="item" />}
+        ? <UserPage onNavigate={navigate} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} />
+        : <HomePage onNavigate={navigate} accountDeleted={accountDeleted} />)}
+      {route === 'user' && <UserPage onNavigate={navigate} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} />}
+      {route === 'items' && <UserPage onNavigate={navigate} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} initialTab="items" />}
+      {route === 'categories' && <UserPage onNavigate={navigate} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} initialTab="categories" />}
+      {route === 'new-item' && <UserPage onNavigate={navigate} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} initialTab="item" />}
+      {route === 'privacy' && <PrivacyPage onNavigate={navigate} />}
     </>
   )
 }
