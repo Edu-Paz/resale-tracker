@@ -84,6 +84,26 @@ test("does not clear or notify when protected request succeeds", async () => {
     unsetHandler();
 });
 
+test("deletes the authenticated user's account using the documented endpoint", async () => {
+    installStorage();
+    saveToken("valid-token");
+    const { deleteUser } = await import("./api.js");
+    let request;
+    globalThis.fetch = async (url, options) => {
+        request = { url, options };
+        return {
+            status: 204,
+            ok: true,
+            headers: { get: () => "" },
+        };
+    };
+
+    assert.equal(await deleteUser("valid-token", 7), null);
+    assert.equal(request.url, "http://localhost:8080/users/7");
+    assert.equal(request.options.method, "DELETE");
+    assert.equal(request.options.headers.Authorization, "Bearer valid-token");
+});
+
 test("keeps the session active when a protected request is forbidden", async () => {
     installStorage();
     saveToken("valid-token");

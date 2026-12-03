@@ -6,6 +6,7 @@ export const routes = {
   items: '/itens',
   categories: '/categorias',
   newItem: '/itens/novo',
+  privacy: '/privacidade',
 }
 
 export function getRoute(pathname = window.location.pathname) {
@@ -15,5 +16,6 @@ export function getRoute(pathname = window.location.pathname) {
   if (pathname === routes.items) return 'items'
   if (pathname === routes.categories) return 'categories'
   if (pathname === routes.newItem) return 'new-item'
+  if (pathname === routes.privacy) return 'privacy'
   return 'home'
 }
