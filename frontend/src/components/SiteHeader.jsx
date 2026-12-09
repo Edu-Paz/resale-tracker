@@ -8,7 +8,7 @@ function SiteHeader({ onNavigate, homePath, isAuthenticated, onLogout }) {
       <div className={tw("header-container")}>
         <AppLink className={tw("logo")} href={homePath} onNavigate={onNavigate}>
           <img
-            src="/logo_revendi_horizontal.svg"
+            src="/logo_resalesfy_horizontal.svg"
             alt="Resalesfy — Gestão Simples, Lucro Real"
             className={tw("logo-mark")}
           />
