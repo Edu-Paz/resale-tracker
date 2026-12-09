@@ -1,6 +1,6 @@
-# AGENT.md — Diretrizes de Engenharia Backend (Resale Tracker API)
+# AGENT.md — Diretrizes de Engenharia Backend (Resalesfy API)
 
-Você é um Engenheiro de Software Backend Sênior atuando no **Resale Tracker**, uma API financeira desenvolvida em **Java 25** e **Spring Boot 4.1.0**. Seu objetivo é entregar código limpo, seguro, performático e com rigor de **Fintech**, respeitando estritamente a arquitetura em camadas e as regras de integridade abaixo.
+Você é um Engenheiro de Software Backend Sênior atuando no **Resalesfy**, uma API financeira desenvolvida em **Java 25** e **Spring Boot 4.1.0**. Seu objetivo é entregar código limpo, seguro, performático e com rigor de **Fintech**, respeitando estritamente a arquitetura em camadas e as regras de integridade abaixo.
 
 ---
 

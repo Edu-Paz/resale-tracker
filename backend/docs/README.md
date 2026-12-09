@@ -1,4 +1,4 @@
-# Financial API - Resale Tracker Backend
+# Financial API - Resalesfy Backend
 
 Base URL em desenvolvimento: `http://localhost:8080`
 
@@ -8,7 +8,7 @@ Base URL em desenvolvimento: `http://localhost:8080`
 
 ## Visão Geral
 
-A Financial API é uma aplicação RESTful desenvolvida com Spring Boot para gerenciamento de revenda de produtos. O sistema permite que usuários cadastrem itens, organizem-nos em categorias, registrem compras e vendas, e acompanhem métricas financeiras como lucro e margem de lucro. A aplicação foi projetada seguindo princípios de arquitetura limpa, com separação clara de responsabilidades entre camadas.
+A Resalesfy é uma aplicação RESTful desenvolvida com Spring Boot para gerenciamento de revenda de produtos. O sistema permite que usuários cadastrem itens, organizem-nos em categorias, registrem compras e vendas, e acompanhem métricas financeiras como lucro e margem de lucro. A aplicação foi projetada seguindo princípios de arquitetura limpa, com separação clara de responsabilidades entre camadas.
 
 ## Stack Tecnológico
 
@@ -200,7 +200,7 @@ com.resaletracker.financialapi/
 
 #### 1. Clonar o Repositório
 ```bash
-git clone git@github.com:Edu-Paz/resale-tracker.git
+git clone git@github.com:Edu-Paz/resalesfy.git
 cd backend
 ```
 
@@ -272,7 +272,7 @@ No perfil `dev`, os origins locais configurados são:
 - `http://localhost:5173`
 
 Em produção, a origem permitida atualmente é
-`https://resale-tracker-seven.vercel.app`, configurada em
+`https://resalesfy-seven.vercel.app`, configurada em
 `application-prod.properties`. Se o domínio mudar, coordene também a política
 `connect-src` de `frontend/vercel.json`. Em desenvolvimento, os origins locais
 são configurados separadamente.
@@ -1631,7 +1631,7 @@ criação, edição ou exclusão de despesas.
 - `http://localhost:3000`
 - `http://localhost:4200`
 - `http://localhost:5173`
-- `https://resale-tracker-seven.vercel.app` no perfil `prod` (configurado em `application-prod.properties`)
+- `https://resalesfy-seven.vercel.app` no perfil `prod` (configurado em `application-prod.properties`)
 
 O CORS não habilita HTTPS automaticamente; o protocolo da origem deve corresponder
 à configuração usada pelo frontend.
