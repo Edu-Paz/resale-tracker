@@ -1,4 +1,4 @@
-# Resale Tracker
+# Resalesfy
 
 Aplicação full-stack para gestão financeira de revendedores de itens usados. O
 sistema permite cadastrar produtos, organizá-los por categorias, registrar vendas
