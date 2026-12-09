@@ -42,26 +42,20 @@ function AccountSettings({ user, onNavigate, onAccountDeleted }) {
   }
 
   return (
-    <section className={tw('account-settings')} aria-labelledby="account-settings-title">
-      <div>
-        <p className={tw('eyebrow')}>Conta</p>
-        <h2 id="account-settings-title" className={tw('account-settings-title')}>Privacidade e controle</h2>
-        <p className={tw('account-settings-description')}>
-          Consulte como os dados do beta são tratados ou exclua sua conta e os dados associados.
-        </p>
-      </div>
-      <div className={tw('account-settings-actions')}>
-        <AppLink href={routes.privacy} onNavigate={onNavigate} className={tw('secondary-button')}>
+    <section className={tw('account-settings')} aria-label="Privacidade e controle da conta">
+      <p className={tw('account-settings-description')}>
+        <AppLink href={routes.privacy} onNavigate={onNavigate} className={tw('account-settings-link')}>
           Privacidade e termos
         </AppLink>
+        <span aria-hidden="true"> · </span>
         <button
-          className={tw('destructive-button')}
+          className={tw('account-delete-link')}
           type="button"
           onClick={() => setIsDialogOpen(true)}
         >
-          Excluir minha conta
+          Excluir conta
         </button>
-      </div>
+      </p>
 
       {isDialogOpen && (
         <div
