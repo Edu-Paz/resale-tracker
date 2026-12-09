@@ -67,7 +67,7 @@ todos os valores financeiros; o frontend apenas exibe os valores retornados.
 ## Pré-requisitos
 
 - Git.
-- Node.js 18 ou superior e npm 9 ou superior.
+- Node.js `^20.19.0` ou `>=22.12.0` (requisito do Vite 8) e npm 9 ou superior.
 - JDK 25 ou superior.
 - Maven não precisa ser instalado globalmente: use o Maven Wrapper incluído em
   `backend/`.
@@ -111,7 +111,7 @@ Em outro terminal, a partir da raiz do repositório:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -128,6 +128,7 @@ Execute os comandos do frontend em `frontend/` e os do backend em `backend/`.
 | Frontend | `npm run build` | Gera o build de produção em `dist/`. |
 | Frontend | `npm run preview` | Serve localmente o build gerado. |
 | Frontend | `npm run lint` | Executa o ESLint. |
+| Frontend | `npm test` | Executa os testes automatizados do frontend. |
 | Backend | `./mvnw spring-boot:run` | Inicia a API Spring Boot. |
 | Backend | `./mvnw test` | Executa os testes. |
 | Backend | `./mvnw clean package` | Testa, compila e gera o JAR. |
@@ -157,6 +158,7 @@ As rotas principais são:
 | `/itens` | Autenticado | Lista, busca e filtros de itens. |
 | `/itens/novo` | Autenticado | Cadastro de item. |
 | `/categorias` | Autenticado | Gerenciamento de categorias. |
+| `/privacidade` | Público | Aviso de privacidade e informações do beta. |
 
 O token JWT é armazenado em `localStorage` na chave
 `resale-tracker-token`. As requisições protegidas enviam
@@ -195,8 +197,16 @@ O endpoint local usa HTTP, não HTTPS: utilize `http://localhost:8080`.
 
 ### PostgreSQL e JWT em produção
 
-O driver PostgreSQL já está incluído no backend, mas a configuração de produção
-deve ser fornecida pelo ambiente. Exemplo:
+O driver PostgreSQL está incluído no backend. O deploy configurado usa o
+frontend Vercel (`https://resale-tracker-seven.vercel.app`) e uma API Spring
+Boot no Render (`https://financial-api-rkz9.onrender.com`), conectada ao
+PostgreSQL gerenciado configurado no Supabase. O banco é separado do processo
+web do Render; confirme no painel do provedor que `DB_URL` aponta para a
+instância persistente correta. H2 é somente para desenvolvimento e testes.
+
+O exemplo abaixo é local e não deve ser copiado como configuração de produção.
+No deploy, configure os valores no painel dos serviços, nunca em arquivos
+versionados:
 
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/resale_tracker
@@ -209,15 +219,39 @@ api.jwt.secret=uma-chave-longa-e-segura-fornecida-pelo-ambiente
 api.jwt.expiration=86400000
 ```
 
-As alterações de schema em produção são aplicadas pelo Flyway a partir de
-`backend/src/main/resources/db/migration/`.
+Variáveis obrigatórias no Render:
 
-Não versionar credenciais, chaves JWT ou arquivos `.env`. A chave presente na
-configuração de desenvolvimento deve ser substituída antes de qualquer deploy.
+| Variável | Valor/uso |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `prod`. |
+| `DB_URL` | JDBC URL PostgreSQL persistente fornecida pelo provedor do banco. |
+| `DB_USERNAME` | Usuário PostgreSQL do banco configurado. |
+| `DB_PASSWORD` | Senha PostgreSQL, armazenada como segredo no painel. |
+| `PROD_JWT_SECRET` | Segredo aleatório exclusivo, com pelo menos 32 bytes UTF-8. |
 
-O CORS está preparado para `http://localhost:3000`,
-`http://localhost:4200` e `http://localhost:5173`. Para adicionar uma origem,
-altere `backend/src/main/java/com/resaletracker/financialapi/config/WebConfig.java`.
+No Vercel, configure `VITE_API_URL=https://financial-api-rkz9.onrender.com`.
+O perfil de produção usa `spring.jpa.hibernate.ddl-auto=validate`: Flyway aplica
+as migrations em `backend/src/main/resources/db/migration/` antes de o Hibernate
+validar o schema. Não altere tabelas manualmente nem use `ddl-auto=update` em
+produção. Revise as migrations e confirme um backup utilizável antes de cada
+release que altere o banco.
+
+O health check do Render consulta `GET /ping`. O CORS de produção permite a
+origem exata `https://resale-tracker-seven.vercel.app`; em desenvolvimento, as
+origens locais ficam no perfil `dev`. Ao mudar domínio, atualize também
+`backend/src/main/resources/application-prod.properties` e a diretiva
+`connect-src` em `frontend/vercel.json`.
+
+O serviço web está configurado no plano gratuito do Render e pode suspender após
+inatividade, causando demora no primeiro acesso. O frontend envia pings
+periódicos enquanto está aberto, mas isso não garante disponibilidade contínua
+nem substitui um SLA. O histórico de disponibilidade, políticas de backup e
+prazos de retenção devem ser confirmados nos painéis dos provedores; este
+repositório não comprova que backups estejam habilitados nem seu prazo.
+
+Nunca versionar credenciais, tokens, chaves JWT ou arquivos `.env`. A chave JWT
+de desenvolvimento não pode ser usada em produção. Para instruções de release,
+verificação, backup e rollback, siga o [checklist de lançamento](RELEASE_CHECKLIST.md).
 
 ## API REST
 
@@ -306,8 +340,10 @@ Para exemplos completos de requests, responses e DTOs, consulte
 - Senhas armazenadas com BCrypt.
 - Endpoints de login e registro são públicos; os demais exigem JWT.
 - Usuários só acessam seus próprios usuários, categorias, itens e despesas.
-- CORS configurado explicitamente para origens de desenvolvimento e produção.
-- H2 Console destinado somente ao desenvolvimento local.
+- CORS limitado por perfil às origens locais de desenvolvimento e ao domínio Vercel configurado para produção.
+- H2 Console e documentação OpenAPI ficam disponíveis apenas no perfil de desenvolvimento.
+- O token de sessão é mantido em `localStorage`; a política CSP do frontend limita fontes de conteúdo permitidas, mas isso não equivale a uma auditoria independente contra XSS.
+- O projeto está em beta e não declara SLA, auditoria independente ou garantias operacionais de backup/recuperação.
 
 ## Estrutura do repositório
 
@@ -324,7 +360,7 @@ resale-tracker/
 │   ├── src/main/resources/  # application.properties e import.sql
 │   ├── pom.xml
 │   ├── mvnw
-│   └── README.md
+│   └── docs/README.md
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -332,7 +368,7 @@ resale-tracker/
 │   │   ├── pages/           # Landing, autenticação e dashboard
 │   │   ├── routes/          # Rotas da SPA
 │   │   ├── services/        # API e sessão
-│   │   └── styles/          # Estilos base, componentes e páginas
+│   │   └── tailwindClasses.js # Receitas de classes utilitárias Tailwind
 │   ├── package.json
 │   ├── API_REFERENCE.md
 │   └── README.md
@@ -343,6 +379,8 @@ resale-tracker/
 
 ```bash
 cd frontend
+npm ci
+npm test
 npm run lint
 npm run build
 
@@ -354,9 +392,10 @@ cd ../backend
 ## Documentação adicional
 
 - [README do frontend](frontend/README.md)
-- [README do backend](backend/README.md)
+- [Documentação do backend](backend/docs/README.md)
 - [Referência da API](frontend/API_REFERENCE.md)
-- [Design system do frontend](frontend/DESIGN.md)
+- [Identidade visual do frontend](frontend/README_IDENTIDADE_VISUAL.md)
+- [Checklist operacional de lançamento](RELEASE_CHECKLIST.md)
 
 ## Licença
 

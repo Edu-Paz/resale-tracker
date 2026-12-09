@@ -210,18 +210,43 @@ cd backend
 O projeto já está configurado para usar H2 em memória. Não é necessária configuração adicional.
 
 **Para Produção (PostgreSQL):**
-Edite o arquivo `src/main/resources/application.properties`:
+Não coloque credenciais no arquivo `application.properties`. O deploy do Render
+usa o perfil `prod` e recebe a conexão por variáveis de ambiente:
+
+| Variável | Finalidade |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | Seleciona o perfil `prod`. |
+| `DB_URL` | JDBC URL do PostgreSQL persistente. |
+| `DB_USERNAME` | Usuário do banco. |
+| `DB_PASSWORD` | Senha do banco, configurada como segredo no painel. |
+| `PROD_JWT_SECRET` | Segredo JWT exclusivo, com pelo menos 32 bytes UTF-8. |
+
+O perfil de produção está em `src/main/resources/application-prod.properties`.
+Flyway aplica as migrations de `src/main/resources/db/migration/` e Hibernate
+usa `ddl-auto=validate`; não use `update` nem edite o schema de produção
+manualmente. O health check público do Render é `GET /ping`.
+
+Para URLs atuais, CORS, banco, health check, suspensão do plano gratuito,
+backups e rollback, consulte o [guia de deploy](../../README.md)
+e o [checklist de lançamento](../../RELEASE_CHECKLIST.md).
+
+O bloco abaixo descreve uma configuração PostgreSQL local/de referência, não os
+valores para colar no painel de produção:
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/financial_api
 spring.datasource.driverClassName=org.postgresql.Driver
 spring.datasource.username=seu_usuario
 spring.datasource.password=sua_senha
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
-spring.jpa.hibernate.ddl-auto=update
+spring.jpa.hibernate.ddl-auto=validate
 ```
 
 #### 3. Configurar JWT
-No arquivo `application.properties`, configure a chave secreta segura:
+Para desenvolvimento local, use a configuração do perfil `dev`. Em produção,
+configure `PROD_JWT_SECRET` no painel do Render; não grave o segredo de produção
+em `application.properties` ou no repositório. O segredo deve ter pelo menos 32
+bytes UTF-8 e ser diferente da chave de desenvolvimento.
+
 ```properties
 api.jwt.secret=sua-chave-secreta-muito-longa-e-segura-aqui
 api.jwt.expiration=86400000
@@ -241,12 +266,16 @@ A API estará disponível em `http://localhost:8080`
 
 ### Configuração CORS
 
-O projeto está configurado para aceitar requisições dos seguintes origins (configurado em `WebConfig.java`):
+No perfil `dev`, os origins locais configurados são:
 - `http://localhost:3000`
 - `http://localhost:4200`
 - `http://localhost:5173`
 
-Para adicionar novos origins, edite a classe `WebConfig.java`.
+Em produção, a origem permitida atualmente é
+`https://resale-tracker-seven.vercel.app`, configurada em
+`application-prod.properties`. Se o domínio mudar, coordene também a política
+`connect-src` de `frontend/vercel.json`. Em desenvolvimento, os origins locais
+são configurados separadamente.
 
 ## Configuração da Aplicação
 
@@ -268,7 +297,7 @@ spring.datasource.password=
 spring.h2.console.enabled=true
 spring.h2.console.path=/h2-console
 spring.h2.console.settings.trace=false
-spring.h2.console.settings.web-allow-others=true
+spring.h2.console.settings.web-allow-others=false
 
 # Configuração JPA/Hibernate
 spring.jpa.hibernate.ddl-auto=create-drop
@@ -281,7 +310,7 @@ spring.sql.init.mode=always
 spring.jpa.defer-datasource-initialization=true
 
 # Configuração JWT
-api.jwt.secret=thisisalongandsecuresecretkeyforjwttokengeneration
+api.jwt.secret=<segredo-local-nao-versionado>
 api.jwt.expiration=86400000
 ```
 
@@ -1580,7 +1609,7 @@ criação, edição ou exclusão de despesas.
 **Configurações**:
 - Desabilita CSRF (não necessário para API REST)
 - Configura CORS
-- Define endpoints públicos (login, register, h2-console)
+- Define login/registro e health check como públicos; H2 Console e OpenAPI são públicos somente no perfil `dev`
 - Configura autenticação stateless
 - Configura AuthenticationProvider com BCrypt
 - Configura AuthenticationManager
@@ -1602,6 +1631,7 @@ criação, edição ou exclusão de despesas.
 - `http://localhost:3000`
 - `http://localhost:4200`
 - `http://localhost:5173`
+- `https://resale-tracker-seven.vercel.app` no perfil `prod` (configurado em `application-prod.properties`)
 
 O CORS não habilita HTTPS automaticamente; o protocolo da origem deve corresponder
 à configuração usada pelo frontend.
