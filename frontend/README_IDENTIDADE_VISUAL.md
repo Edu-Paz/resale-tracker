@@ -1,6 +1,6 @@
-# IDENTIDADE VISUAL OFICIAL — REVENDIR
+# IDENTIDADE VISUAL OFICIAL — RESALESFY
 
-Este diretório contém o kit oficial de identidade visual e design tokens da **Revendi**, estruturado com base na **Opção 4: Dark Carvão & Verde Neon**.
+Este diretório contém o kit oficial de identidade visual e design tokens da **Resalesfy**, estruturado com base na **Opção 4: Dark Carvão & Verde Neon**.
 
 ---
 
@@ -33,7 +33,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        revendi: {
+        resalesfy: {
           bg: '#09090B',
           surface: '#18181B',
           border: '#27272A',

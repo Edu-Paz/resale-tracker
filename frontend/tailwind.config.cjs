@@ -7,8 +7,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Tokens oficiais REVENDI (README_IDENTIDADE_VISUAL.md)
-        revendi: {
+        // Tokens oficiais Resalesfy (README_IDENTIDADE_VISUAL.md)
+        resalesfy: {
           bg: '#09090B',
           surface: '#18181B',
           border: '#27272A',
