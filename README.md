@@ -345,6 +345,17 @@ Para exemplos completos de requests, responses e DTOs, consulte
 - O token de sessão é mantido em `localStorage`; a política CSP do frontend limita fontes de conteúdo permitidas, mas isso não equivale a uma auditoria independente contra XSS.
 - O projeto está em beta e não declara SLA, auditoria independente ou garantias operacionais de backup/recuperação.
 
+## Dependências frontend
+
+Uma auditoria anterior do npm encontrou 7 vulnerabilidades somente na árvore
+de desenvolvimento (3 moderadas, 3 altas e 1 crítica); a árvore runtime não
+reportou vulnerabilidades. As dependências afetadas foram atualizadas para
+versões compatíveis com as faixas semver existentes, sem `npm audit fix
+--force`. Após a atualização, `npm audit` e `npm audit --omit=dev` reportam zero
+vulnerabilidades. O workflow `.github/workflows/frontend-ci.yml` executa
+instalação reproduzível, as duas auditorias, testes, lint e build em pushes e
+pull requests.
+
 ## Estrutura do repositório
 
 ```text

@@ -3,7 +3,7 @@ import AppLink from './AppLink'
 import { routes } from '../routes/appRoutes'
 function Footer({ onNavigate }) {
   return (
-    <footer className={tw("mt-auto border-t border-line py-8 text-center text-[0.8125rem] text-muted")}>
+    <footer className={tw("mt-auto border-t border-line py-4 text-center text-xs text-muted")}>
       <div className={tw("container")}>
         <p>&copy; 2026 Revendi.</p>
         <AppLink href={routes.privacy} onNavigate={onNavigate} className={tw('privacy-link')}>
