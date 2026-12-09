@@ -11,16 +11,11 @@ function PrivacyPage({ onNavigate }) {
           <AppLink href={routes.home} onNavigate={onNavigate} className={tw('privacy-back-link')}>
             Voltar ao Revendi
           </AppLink>
-          <p className={tw('eyebrow')}>Beta público · Documento em revisão</p>
+          <p className={tw('eyebrow')}>Informações sobre o beta</p>
           <h1 className={tw('privacy-title')}>Privacidade e termos de uso</h1>
-          <p className={tw('privacy-updated')}>Aviso informativo do beta. Revise os pontos pendentes antes da divulgação ampla.</p>
-          <div className={tw('privacy-review-notice')} role="note">
-            <strong>Revisão necessária antes da divulgação ampla.</strong>
-            <span>
-              Este texto descreve o funcionamento atual do beta, não é uma declaração de conformidade jurídica.
-              Os prazos de retenção de backups ainda precisam ser confirmados pelo responsável operacional.
-            </span>
-          </div>
+          <p className={tw('privacy-updated')}>
+            Este aviso descreve como os dados são tratados no beta do Revendi.
+          </p>
 
           <section className={tw('privacy-section')}>
             <h2>Dados tratados e finalidade</h2>
