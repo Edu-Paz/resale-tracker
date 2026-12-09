@@ -1055,6 +1055,7 @@ export default defineConfig([
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   }
 }
@@ -1064,6 +1065,7 @@ export default defineConfig([
 - `dev`: Inicia servidor de desenvolvimento com HMR
 - `build`: Cria build de produção otimizado
 - `lint`: Executa ESLint em todos os arquivos
+- `test`: Executa os testes automatizados com Node.js
 - `preview`: Preview do build de produção localmente
 
 ### Variáveis de Ambiente
@@ -1072,6 +1074,17 @@ export default defineConfig([
 - URL base da API backend
 - Padrão: `http://localhost:8080`
 - Configuração via arquivo `.env` ou variável de ambiente
+- No Vercel de produção, configurar como `https://financial-api-rkz9.onrender.com`
+- Essa variável é incorporada ao bundle público; nunca coloque chaves, senhas ou tokens nela
+
+O deploy atual publica em `https://resale-tracker-seven.vercel.app`. O arquivo
+`vercel.json` aplica fallback das rotas SPA para `/` e define cabeçalhos de
+segurança. Se o domínio da API mudar, atualizar `VITE_API_URL` no Vercel e a
+diretiva `connect-src` da Content Security Policy em `vercel.json`.
+
+Para validar a versão antes do deploy, execute `npm ci`, `npm test`,
+`npm run lint` e `npm run build`. Após publicar, teste também o carregamento
+direto e refresh das rotas `/login`, `/cadastro` e `/privacidade`.
 
 ### Build de Produção
 
@@ -1084,7 +1097,6 @@ export default defineConfig([
 - Minificação de JavaScript e CSS
 - Tree shaking para remover código não utilizado
 - Hashing de nomes de arquivos para cache busting
-- Geração de source maps para debugging
 
 ---
 
@@ -1092,7 +1104,7 @@ export default defineConfig([
 
 ### Pré-requisitos
 
-- **Node.js**: Versão 18+ (recomendado)
+- **Node.js**: `^20.19.0` ou `>=22.12.0` (requisito do Vite 8)
 - **npm**: Versão 9+ (ou yarn/pnpm equivalente)
 - **Backend**: API backend rodando em `http://localhost:8080` (ou configurado via VITE_API_URL)
 
