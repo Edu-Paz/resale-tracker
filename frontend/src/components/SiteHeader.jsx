@@ -27,9 +27,14 @@ function SiteHeader({ onNavigate, homePath, isAuthenticated, onLogout }) {
               </button>
             </>
           ) : (
-            <AppLink className={tw("header-cta")} href={routes.login} onNavigate={onNavigate}>
-              Entrar
-            </AppLink>
+            <>
+              <AppLink className={tw("header-link")} href={routes.privacy} onNavigate={onNavigate}>
+                Privacidade
+              </AppLink>
+              <AppLink className={tw("header-cta")} href={routes.login} onNavigate={onNavigate}>
+                Entrar
+              </AppLink>
+            </>
           )}
         </nav>
       </div>

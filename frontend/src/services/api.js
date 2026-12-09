@@ -129,6 +129,9 @@ export function getCurrentUser(token) {
 export function getFinancialSummary(token) {
     return authorized(token, "/users/me/financial-summary");
 }
+export function deleteUser(token, userId) {
+    return authorized(token, `/users/${userId}`, { method: "DELETE" });
+}
 
 // ----------------------------------------------------------------
 // Categories

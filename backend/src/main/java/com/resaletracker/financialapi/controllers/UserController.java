@@ -5,6 +5,7 @@ import com.resaletracker.financialapi.dtos.user.FinancialSummaryDTO;
 import com.resaletracker.financialapi.dtos.user.UserRegisterDTO;
 import com.resaletracker.financialapi.entities.User;
 import com.resaletracker.financialapi.services.UserService;
+import com.resaletracker.financialapi.services.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,9 +20,11 @@ import java.net.URI;
 @RequestMapping("/users")
 public class UserController {
     private final UserService userService;
+    private final AuthService authService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, AuthService authService) {
         this.userService = userService;
+        this.authService = authService;
     }
 
     @GetMapping(value = "/{id}")
@@ -84,20 +87,7 @@ public class UserController {
 
     @DeleteMapping(value = "/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new AccessDeniedException("Access Denied: User not authenticated.");
-        }
-        User authenticatedUser = (User) authentication.getPrincipal();
-
-        if (authenticatedUser == null) {
-            throw new AccessDeniedException("Access Denied: User principal not found.");
-        }
-
-        if (!authenticatedUser.getId().equals(id)) {
-            throw new AccessDeniedException("Access Denied: You can only delete your own user data.");
-        }
-        userService.deleteUser(id);
+        userService.deleteUser(authService.getAuthenticatedUser(), id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -4,9 +4,11 @@ import com.resaletracker.financialapi.dtos.user.UserDTO;
 import com.resaletracker.financialapi.dtos.user.FinancialSummaryDTO;
 import com.resaletracker.financialapi.dtos.user.UserRegisterDTO;
 import com.resaletracker.financialapi.entities.User;
+import com.resaletracker.financialapi.repositories.ExpenseIdempotencyRepository;
 import com.resaletracker.financialapi.repositories.UserRepository;
 import com.resaletracker.financialapi.services.exceptions.BusinessException;
 import com.resaletracker.financialapi.services.exceptions.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,15 +18,18 @@ import java.math.BigDecimal;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final ExpenseIdempotencyRepository expenseIdempotencyRepository;
     private final BalanceService balanceService;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(
             UserRepository userRepository,
+            ExpenseIdempotencyRepository expenseIdempotencyRepository,
             BalanceService balanceService,
             PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
+        this.expenseIdempotencyRepository = expenseIdempotencyRepository;
         this.balanceService = balanceService;
         this.passwordEncoder = passwordEncoder;
     }
@@ -61,11 +66,12 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUser(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new ResourceNotFoundException("User not found with id: " + id);
+    public void deleteUser(User authenticatedUser, Long requestedId) {
+        if (!authenticatedUser.getId().equals(requestedId)) {
+            throw new AccessDeniedException("Access Denied: You can only delete your own user data.");
         }
-        userRepository.deleteById(id);
+        expenseIdempotencyRepository.deleteAllByOwnerId(authenticatedUser.getId());
+        userRepository.deleteById(authenticatedUser.getId());
     }
 
 }

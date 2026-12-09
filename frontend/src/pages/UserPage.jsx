@@ -11,6 +11,7 @@ import ItemList from '../components/ItemList'
 import ResultBadge from '../components/ResultBadge'
 import ExpenseManager from '../components/ExpenseManager'
 import CategoryManager from '../components/CategoryManager'
+import AccountSettings from '../components/AccountSettings'
 
 function getFormErrorMessage(error) {
     if (error instanceof ApiError) {
@@ -480,7 +481,7 @@ function OverviewTab({
     )
 }
 
-function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
+function UserPage({onNavigate, onLogout, onAccountDeleted, initialTab = 'overview'}) {
     const [user, setUser] = useState(null)
     const [items, setItems] = useState([])
     const [categories, setCategories] = useState([])
@@ -912,6 +913,12 @@ function UserPage({onNavigate, onLogout, initialTab = 'overview'}) {
                         onManageExpenses={openExpenses}
                     />
                 )}
+
+                <AccountSettings
+                    user={user}
+                    onNavigate={onNavigate}
+                    onAccountDeleted={onAccountDeleted}
+                />
 
                 {deletingItem && (
                     <DeleteItemDialog
