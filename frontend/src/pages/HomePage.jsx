@@ -70,7 +70,7 @@ function HomePage({ onNavigate, accountDeleted = false }) {
         </section>
 
         <section className={tw("preview container")}>
-          <h2 className={tw("section-title")}>Como o Revendi calcula seu lucro</h2>
+          <h2 className={tw("section-title")}>Como o Resalesfy calcula seu lucro</h2>
           <div className={tw("preview-grid")}>
             <article className={tw("preview-item")}>
               <span className={tw("preview-label")}>Preço de venda</span>
