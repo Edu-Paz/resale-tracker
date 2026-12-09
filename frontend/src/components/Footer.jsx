@@ -5,7 +5,7 @@ function Footer({ onNavigate }) {
   return (
     <footer className={tw("mt-auto border-t border-line py-4 text-center text-xs text-muted")}>
       <div className={tw("container")}>
-        <p>&copy; 2026 Revendi.</p>
+        <p>&copy; 2026 Resalesfy.</p>
         <AppLink href={routes.privacy} onNavigate={onNavigate} className={tw('privacy-link')}>
           Privacidade e termos
         </AppLink>

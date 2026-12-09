@@ -20,8 +20,8 @@ function AuthPage({ type, onNavigate, onAuthSuccess, sessionExpired = false }) {
   return (
     <main className={tw("auth-main")}>
       <section className={tw("auth-card")} aria-labelledby="auth-title">
-        <img src="/icon_revendi.svg" alt="Revendi" className={tw("auth-emblem")} />
-        <p className={tw("eyebrow")}>Revendi / {content.eyebrow}</p>
+        <img src="/icon_resalesfy.svg" alt="Resalesfy" className={tw("auth-emblem")} />
+        <p className={tw("eyebrow")}>Resalesfy / {content.eyebrow}</p>
         <h1 id="auth-title">{content.title}</h1>
         <p className={tw("auth-intro")}>{content.intro}</p>
         <AuthForm type={type} sessionExpired={sessionExpired} onNavigate={onNavigate} onAuthSuccess={onAuthSuccess} />

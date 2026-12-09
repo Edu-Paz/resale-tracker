@@ -172,16 +172,16 @@ frontend/
 │   │   ├── api.js               # Cliente HTTP e endpoints da API
 │   │   └── session.js           # Gerenciamento de sessão (token)
 │   ├── App.jsx                  # Componente raiz da aplicação
-│   ├── index.css                # Estilos únicos (Tailwind + tokens REVENDI)
+│   ├── index.css                # Estilos únicos (Tailwind + tokens Resalesfy)
 │   └── main.jsx                 # Ponto de entrada da aplicação
 ├── index.html                   # Template HTML principal
 ├── vite.config.js               # Configuração do Vite
 ├── eslint.config.js             # Configuração do ESLint
-├── tailwind.config.cjs          # Tema do Tailwind (tokens REVENDI)
+├── tailwind.config.cjs          # Tema do Tailwind (tokens Resalesfy)
 ├── postcss.config.cjs           # PostCSS (Tailwind + Autoprefixer)
 ├── package.json                 # Dependências e scripts
 ├── package-lock.json            # Lockfile de dependências
-├── README_IDENTIDADE_VISUAL.md  # Identidade visual oficial (REVENDI)
+├── README_IDENTIDADE_VISUAL.md  # Identidade visual oficial (Resalesfy)
 ├── API_REFERENCE.md             # Documentação da API
 └── README.md                    # Este arquivo
 ```

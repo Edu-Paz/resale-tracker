@@ -9,18 +9,18 @@ function PrivacyPage({ onNavigate }) {
       <main className={tw('privacy-page')}>
         <article className={tw('privacy-content')}>
           <AppLink href={routes.home} onNavigate={onNavigate} className={tw('privacy-back-link')}>
-            Voltar ao Revendi
+            Voltar ao Resalesfy
           </AppLink>
           <p className={tw('eyebrow')}>Informações sobre o beta</p>
           <h1 className={tw('privacy-title')}>Privacidade e termos de uso</h1>
           <p className={tw('privacy-updated')}>
-            Este aviso descreve como os dados são tratados no beta do Revendi.
+            Este aviso descreve como os dados são tratados no beta do Resalesfy.
           </p>
 
           <section className={tw('privacy-section')}>
             <h2>Dados tratados e finalidade</h2>
             <p>
-              Para criar e proteger uma conta, o Revendi trata o nome de usuário e a senha, armazenada pelo serviço
+              Para criar e proteger uma conta, o Resalesfy trata o nome de usuário e a senha, armazenada pelo serviço
               em formato protegido. Para oferecer o controle da operação, também trata nomes de itens e categorias,
               valores e datas de compra e venda, despesas informadas e, quando fornecida, a URL da imagem do item.
             </p>
@@ -62,7 +62,7 @@ function PrivacyPage({ onNavigate }) {
           <section className={tw('privacy-section')}>
             <h2>Limites do beta e uso</h2>
             <p>
-              O Revendi está em beta e é fornecido para avaliação. Não há neste documento compromisso de
+              O Resalesfy está em beta e é fornecido para avaliação. Não há neste documento compromisso de
               disponibilidade contínua, suporte com prazo definido ou política de backup garantida. Evite inserir
               dados reais ou informações sensíveis até que os responsáveis revisem as práticas operacionais e este
               aviso.
@@ -84,7 +84,7 @@ function PrivacyPage({ onNavigate }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                perfil do responsável pelo Revendi no LinkedIn
+                perfil do responsável pelo Resalesfy no LinkedIn
               </a>.
             </p>
           </section>

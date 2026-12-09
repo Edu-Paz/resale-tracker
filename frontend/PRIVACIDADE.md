@@ -10,6 +10,6 @@ Antes de divulgar o serviço para pessoas externas, o responsável pelo produto 
 
 Até essa revisão, orientar o beta a usar dados fictícios ou descartáveis e não prometer disponibilidade, suporte ou recuperação de backups.
 
-O canal de contato para dúvidas e solicitações de privacidade é o perfil do responsável pelo Revendi no LinkedIn: https://www.linkedin.com/in/eduardo-paz-141a64157/.
+O canal de contato para dúvidas e solicitações de privacidade é o perfil do responsável pelo Resalesfy no LinkedIn: https://www.linkedin.com/in/eduardo-paz-141a64157/.
 
 A exclusão de conta remove imediatamente os dados da base operacional, incluindo os registros associados da aplicação. Cópias de segurança dos provedores podem persistir até expirarem segundo os prazos de retenção de cada provedor; o prazo específico deve ser confirmado e informado antes de assumir qualquer garantia sobre sua eliminação.

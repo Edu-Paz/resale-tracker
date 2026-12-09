@@ -1,6 +1,6 @@
-# IDENTIDADE VISUAL OFICIAL — REVENDIR
+# IDENTIDADE VISUAL OFICIAL — RESALESFY
 
-Este diretório contém o kit oficial de identidade visual e design tokens da **Revendi**, estruturado com base na **Opção 4: Dark Carvão & Verde Neon**.
+Este diretório contém o kit oficial de identidade visual e design tokens da **Resalesfy**, estruturado com base na **Opção 4: Dark Carvão & Verde Neon**.
 
 ---
 
@@ -33,7 +33,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        revendi: {
+        resalesfy: {
           bg: '#09090B',
           surface: '#18181B',
           border: '#27272A',
@@ -73,9 +73,6 @@ body {
 
 ## 📁 Relação dos Arquivos de Imagem Disponíveis
 
-1. **Prancha de Diretrizes Visuais:** `prancha_brand_guidelines_revendi.png`
-2. **Logotipo Horizontal (Navbar):** `logo_revendi_horizontal_dark.png` e `logo_revendi_horizontal.svg`
-3. **Logotipo Vertical (Login / Splash):** `logo_revendi_vertical_splash.png`
-4. **Ícone do App (Square / PWA):** `app_icon_revendi_512.png` e `app_icon_revendi_192.png`
-5. **Favicon (Navegador):** `favicon_revendi_64.png` e `icon_revendi.svg`
-6. **Banner de Compartilhamento (OpenGraph):** `banner_social_opengraph_1200x630.png`
+1. **Logotipo Horizontal (Navbar):** `logo_resalesfy_horizontal.svg`
+2. **Ícone do App / Favicon:** `icon_resalesfy.svg`
+3. **Banner de Compartilhamento (OpenGraph):** `og-image.png` (1200 × 630)

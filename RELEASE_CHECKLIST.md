@@ -1,4 +1,4 @@
-# Checklist de prontidão para lançamento do Revendi
+# Checklist de prontidão para lançamento do Resalesfy
 
 Use este checklist em cada release do beta público e mantenha-o junto ao
 registro do release. Marque cada item somente depois de executá-lo. Use contas
