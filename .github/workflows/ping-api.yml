@@ -13,4 +13,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Chamar /ping
-        run: curl --fail --silent --show-error --max-time 30 https://financial-api-rkz9.onrender.com/ping
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 --retry-delay 10 https://financial-api-rkz9.onrender.com/ping
